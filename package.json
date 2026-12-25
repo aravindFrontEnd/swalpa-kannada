@@ -1,0 +1,43 @@
+{
+  "name": "kannada-learner",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node smoke.mjs",
+    "test:ai": "node --test ai.test.mjs",
+    "test:ai:browser": "node ai.browser.mjs",
+    "test:server": "node --test server/server.test.mjs",
+    "server": "node --use-system-ca server/index.ts",
+    "dev": "vite",
+    "dev:voice": "node --use-system-ca --import ./server/index.ts ./node_modules/vite/bin/vite.js",
+    "test:arcade": "node --test arcade.test.mjs && node arcade.browser.mjs",
+    "test:voice": "node sarvam.browser.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "postbuild": "node offline.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/noto-sans-kannada": "^5.3.1",
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "canvas-confetti": "^1.9.4",
+    "lucide-react": "^1.96.0",
+    "playwright": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

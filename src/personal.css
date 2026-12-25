@@ -1,0 +1,42 @@
+.personal-dialog {
+  color: #22284f;
+  background: #fff9ef;
+  border: none;
+  border-radius: 22px;
+  padding: 24px;
+  width: min(92vw, 510px);
+  margin: auto;
+  max-height: 90dvh;
+  overflow: auto;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.personal-dialog::backdrop {
+  background: #161a3abf;
+}
+.personal-dialog :is(p, select, label, audio, button) {
+  margin-block: 12px;
+  display: block;
+}
+.personal-dialog .passage {
+  background: #eee8ff;
+  padding: 14px;
+  border-radius: 14px;
+  line-height: 1.85;
+}
+.personal-dialog :is(button, select, audio) {
+  min-height: 46px;
+  width: 100%;
+  font-size: 18px;
+}
+.personal-dialog input[type="checkbox"] {
+  width: 23px;
+  height: 23px;
+  vertical-align: middle;
+}
+.personal-dialog [role="alert"] {
+  color: #9a2424;
+}
+.personal-dialog button:disabled {
+  opacity: 0.55;
+}
