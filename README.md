@@ -84,7 +84,7 @@ Without a key, use the illustration game, greeting playback and bundled warm-ups
 3. Open the project’s **Storage** tab, create a free **Neon** Postgres database in Singapore and connect it to the project. This adds `DATABASE_URL`.
 4. Redeploy from the **Deployments** tab so the app picks up the database. The tables are made the first time they are needed.
 
-All visitors share your Sarvam credits, up to 1,000 requests a day. Change that with `AI_DAILY_REQUEST_LIMIT`. Without the database, the limit is only approximate and progress stays in the browser. **My voice** is off on the hosted site, so visitors’ voices are not saved in your Sarvam workspace.
+All visitors share your Sarvam credits, up to 1,000 requests a day. Change that with `AI_DAILY_REQUEST_LIMIT`. Requests are counted beside the chat, so the database never slows a reply and a few may slip past the limit. Without the database, the limit is only approximate and progress stays in the browser. **My voice** is off on the hosted site, so visitors’ voices are not saved in your Sarvam workspace.
 
 [render.yaml](render.yaml) also works on Render’s free plan. Add `DATABASE_URL` there to save progress.
 

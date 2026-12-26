@@ -58,11 +58,22 @@ test("The server checks codes and hides database errors", async (t) => {
   assert.equal(failed.status, 503);
   assert.doesNotMatch(failed.error, /secret/);
 });
-test("The shared daily limit stops requests before they reach Sarvam", async (t) => {
+test("A sleeping or broken database never delays a chat request", async (t) => {
+  for (const reserve of [() => new Promise(() => {}), async () => { throw Error("down"); }]) {
+    let calls = 0;
+    const post = await serve(t, { dailyLimit: 5, fetcher: async () => { calls++; throw Error("offline"); }, database: { reserve } });
+    const reply = await Promise.race([post("speech/synthesize", { text: "ನಮಸ್ಕಾರ" }), new Promise((done) => setTimeout(done, 1500, "waited"))]);
+    assert.notEqual(reply, "waited");
+    assert.equal(calls, 1);
+  }
+});
+test("Once the shared daily limit is used up, requests stop before they reach Sarvam", async (t) => {
   let calls = 0;
   const post = await serve(t, { dailyLimit: 5, fetcher: async () => { calls++; throw Error("offline"); }, database: { reserve: async () => false } });
+  // The first request finds out, and later ones are refused.
+  await post("speech/synthesize", { text: "ನಮಸ್ಕಾರ" });
   const refused = await post("speech/synthesize", { text: "ನಮಸ್ಕಾರ" });
-  assert.deepEqual([refused.status, calls], [429, 0]);
+  assert.deepEqual([refused.status, calls], [429, 1]);
 });
 // Runs when TEST_DATABASE_URL points at an empty Postgres database.
 test("Postgres keeps progress and counts requests once each", { skip: !process.env.TEST_DATABASE_URL }, async () => {

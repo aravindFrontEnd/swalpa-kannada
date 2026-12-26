@@ -46,6 +46,8 @@ export function createApp(config: Config) {
   const pending = new Map<string, Promise<unknown>>();
   const cache = new Map<string, { expires: number; value: unknown }>();
   let usage = config.usage?.day === today() ? config.usage : emptyUsage();
+  /** The day the shared limit was used up. */
+  let fullDay = '';
   let active = 0, recent: number[] = [];
   function save() { config.saveUsage?.({ ...usage }); }
   function refreshDay() { if (usage.day !== today()) { usage = emptyUsage(); save(); } }
@@ -70,13 +72,14 @@ export function createApp(config: Config) {
     if (active >= 6 || (paid && recent.length >= 60)) throw new ApiError(429, 'Test rate limit reached. Wait a minute and try again.');
     if (paid && limit !== null && usage.requests >= limit) throw new ApiError(429, `Daily test limit (${limit} Sarvam requests) reached.`);
     if (paid) { usage.requests++; save(); recent.push(now); }
+    if (paid && limit !== null && config.database) {
+      if (fullDay === usage.day) throw new ApiError(429, 'Swalpa has reached today’s limit for live talk. Please come back tomorrow.');
+      // Several servers share one count. Counting runs beside the chat, so a slow or sleeping database never delays a reply.
+      const { day } = usage;
+      void config.database.reserve(limit).then(allowed => { if (!allowed) fullDay = day; }, error => console.warn('Could not count the request:', error.message));
+    }
     active++;
     try {
-      if (paid && limit !== null && config.database) {
-        // Several servers may be running, so they share one count. A database problem must not stop the chat.
-        const allowed = await config.database.reserve(limit).catch(error => { console.warn('Could not count the request:', error.message); return true; });
-        if (!allowed) throw new ApiError(429, 'Swalpa has reached today’s limit for live talk. Please come back tomorrow.');
-      }
       const multipart = body instanceof FormData;
       const response = await fetcher('https://api.sarvam.ai' + path, {
         method: paid ? 'POST' : 'GET', headers: { 'api-subscription-key': config.key, ...(multipart || !paid ? {} : { 'Content-Type': 'application/json' }) },
