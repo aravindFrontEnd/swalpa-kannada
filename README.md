@@ -22,7 +22,7 @@ Every live AI feature in Swalpa runs on Sarvam.
 | **Voice Cloning** | Plays your Kannada line in your own voice, with your consent. | [server/personal.ts](server/personal.ts) |
 | **Dictate** | Cleans up your spoken story in My day before it becomes Kannada lines. | [server/snap.ts](server/snap.ts) |
 | **Token Factory** · GLM 5.3 Flash | Names the thing in your photo for Snap & learn. | [server/snap.ts](server/snap.ts) |
-| **Translate v1 and Transliterate** | A second translation when the first scores low, and Kannada in English letters. | [arcadeTranslation.ts](server/arcadeTranslation.ts) |
+| **Translate v1, Transliterate and Language ID** | Translate gives a second translation when the first scores low. Transliterate turns a message typed in English letters, such as “eppadi irukkeenga”, into its own script. Language ID works out which language you typed. | [arcadeTranslation.ts](server/arcadeTranslation.ts) |
 
 **One spoken turn** · You speak → **Saaras** writes it down → **Sarvam 105B** translates it and replies in character → **Prism** checks the meaning → **Bulbul** speaks the reply.
 

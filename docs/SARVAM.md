@@ -12,7 +12,8 @@ Every call goes from the Swalpa server to `api.sarvam.ai`. The API key stays on 
 | Dictate | | `/v2/dictate` | My day |
 | Voice Cloning | | `/voices/create`, `/voices/clone` | My voice |
 | Translate | `sarvam-translate:v1` | `/translate` | Second translation when the first scores low |
-| Transliterate | | `/transliterate` | Kannada in English letters |
+| Transliterate | | `/transliterate` | Messages typed in English letters, turned into their own script |
+| Language ID | | `/text-lid` | Working out the language of a typed message |
 
 The chat, photo and speech models can be changed in `server/.env`. See [server/.env.example](../server/.env.example).
 
@@ -21,10 +22,11 @@ The chat, photo and speech models can be changed in `server/.env`. See [server/.
 1. You tap the mic and speak. **Saaras** writes down what you said and detects the language.
 2. **Sarvam 105B** puts your sentence into spoken Kannada and answers as the character, using the recent conversation.
 3. **Prism** scores whether each Kannada line keeps its meaning. If your line scores low, **Translate** gives a second version.
-4. **Transliterate** adds the reading in English letters.
-5. **Bulbul** speaks the reply in the character’s voice, starting before the whole clip is ready.
+4. **Bulbul** speaks the reply in the character’s voice, starting before the whole clip is ready.
 
-Swalpa also checks that numbers such as ₹120 survive the translation.
+If you type in English letters instead, such as “eppadi irukkeenga”, **Language ID** finds the language and **Transliterate** turns it into its own script first.
+
+The Kannada reading in English letters comes from Swalpa’s own code, [kannadaReading.ts](../server/kannadaReading.ts). Swalpa also checks that numbers such as ₹120 survive the translation.
 
 ## Say the line
 
