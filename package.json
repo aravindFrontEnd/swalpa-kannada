@@ -15,7 +15,7 @@
     "test:3d": "node --test stage.test.mjs && node stage.browser.mjs",
     "test:voice": "node personal.browser.mjs",
     "build": "tsc --noEmit && vite build",
-    "build:vercel": "VITE_PUBLIC_DEMO=true npm run build && node build-vercel.mjs",
+    "build:vercel": "npm run build && node build-vercel.mjs",
     "preview": "vite preview",
     "postbuild": "node offline.mjs",
     "test:chats": "node scenarios.browser.mjs && node chat.browser.mjs",

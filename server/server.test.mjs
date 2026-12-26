@@ -223,52 +223,6 @@ test('SQLite reuses Kannada lesson audio across server restarts and isolates spe
   }
 });
 
-test('personal voice needs consent, keeps provider IDs private and disconnects', async () => {
-  const links = new Map(), calls = [];
-  const voice = 'svc-123e4567-e89b-12d3-a456-426614174000';
-  const sample = Buffer.alloc(384044);
-  sample.write('RIFF');sample.write('WAVE',8);sample.writeUInt16LE(1,22);sample.writeUInt32LE(16000,24);sample.writeUInt16LE(16,34);
-  const input = { language: 'ta-IN', audio: sample.toString('base64') };
-  await withServer({
-    voiceLinks: { add: (k,v)=>links.set(k,v), lookup:k=>links.get(k), remove:k=>links.delete(k) },
-    fetcher: async (url,{body})=>{
-      calls.push(url);
-      assert.ok(body instanceof FormData);
-      if(url.endsWith('/voices/create')){
-        assert.equal(body.get('language'),input.language);
-        assert.equal(body.get('file').type,'audio/wav');
-        return Response.json({data:{voice_id:voice}});
-      }
-      assert.equal(url,'https://api.sarvam.ai/voices/clone');
-      assert.equal(body.get('language_code'),'kn-IN');
-      assert.equal(body.get('voice_id'),voice);
-      assert.equal(body.get('text'),'ಕಾಫಿ');
-      assert.equal(body.has('file'),false);
-      return Response.json({audio_b64:fixtureAudio});
-    }
-  },async({post})=>{
-    assert.equal((await post('personal/create',input)).status,400);
-    assert.equal(calls.length,0);
-    const created=await post('personal/create',{...input,consent:true});
-    assert.equal(created.status,200);
-    assert.ok(!JSON.stringify(created).includes(voice));
-    const {token}=created.value;
-    const play=()=>post('personal/speak',{token,text:'ಕಾಫಿ'});
-    assert.equal((await play()).status,200);
-    assert.equal((await post('personal/unlink',{token})).status,200);
-    assert.equal((await play()).status,404);
-    assert.equal(calls.length,2);
-    for (const language of ['fr-IN', 'constructor', ['ta-IN']]) {
-      assert.equal((await post('personal/create',{...input,language,consent:true})).status,400);
-    }
-    for (const id of ['en','kn','hi','te','ml','mr','bn','gu','pa','od']) {
-      input.language=id+'-IN';
-      assert.equal((await post('personal/create',{...input,consent:true})).status,200);
-    }
-    assert.equal(calls.length,12);
-  });
-});
-
 test("All chat partners use their assigned Sarvam voices even for identical Kannada",async()=>{
  const speakers=[]
  await withServer({fetcher:async(url,options)=>{

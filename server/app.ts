@@ -1,6 +1,6 @@
 import { kannadaSpeech } from "../src/kannadaSpeech.ts";
 import {chatSpeaker} from '../src/arcade/characters.ts';
-import {personalRoutes, type VoiceLinks} from './personal.ts';
+import { speakAsMe } from './personal.ts';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { speechText } from '../src/lessonAudio.ts';
 import { translateMessage } from './arcadeTranslation.ts';
@@ -13,7 +13,7 @@ import { isTongue } from '../src/languages.ts';
 import { ApiError, object, text, tongue, validate, closeJson } from './schemas.ts';
 
 type Usage = { day: string; requests: number; cacheHits: number; promptTokens: number; completionTokens: number; ttsCharacters: number; sttRequests: number };
-type Config = { /** The public address and built files, when hosted. */ site?: { host?: string; folder?: string }; database?: Pick<Database, 'sync' | 'reserve'>; voiceLinks?: VoiceLinks; lessons?: ReturnType<typeof import("./lessons.ts").lessonStore>; key: string; enabled: boolean; dailyLimit?: number; model?: string; visionModel?: string; pollMs?: number; sttModel?: string; ttsModel?: string; voice?: string;
+type Config = { /** The public address and built files, when hosted. */ site?: { host?: string; folder?: string }; database?: Pick<Database, 'sync' | 'reserve'>; lessons?: ReturnType<typeof import("./lessons.ts").lessonStore>; key: string; enabled: boolean; dailyLimit?: number; model?: string; visionModel?: string; pollMs?: number; sttModel?: string; ttsModel?: string; voice?: string;
   fetcher?: typeof fetch; usage?: Usage; saveUsage?: (usage: Usage) => void; timeoutMs?: number };
 class BadReply extends ApiError {}
 /** Turn a message away only when Prism is fairly sure. A wrong "sorry, what?" is worse. */
@@ -142,7 +142,6 @@ export function createApp(config: Config) {
     try { validate(value, schema); } catch (error) { throw new BadReply(502, (error as Error).message); }
     return value;
   }
-  const personal = config.voiceLinks && personalRoutes(config.voiceLinks,sarvam);
   /** The voice, wording and cache key for one spoken line. */
   function speech(input: Record<string, any>) {
     const value = speechText(text(input.text, 500));
@@ -206,7 +205,7 @@ export function createApp(config: Config) {
       if (!all) throw new ApiError(404, 'No progress was found for that code. Check it and try again.');
       return { progress: all };
     }
-    if (personal && path.startsWith('/api/personal/')) return personal(path,input);
+    if (path === '/api/personal/speak') return speakAsMe(input, sarvam);
     if (path === '/api/arcade/interpret') {
       const spoken = input.language === undefined ? undefined : tongue(input.language);
       const into = input.into === undefined ? undefined : tongue(input.into);

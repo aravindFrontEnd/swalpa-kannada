@@ -25,7 +25,7 @@ Dr. Arun is for language practice only: no diagnosis, medicine names or doses, n
 
 ## Your own voice
 
-**Settings → Set up my voice** records 12 seconds. You review it before anything is uploaded. Saving it creates a reusable voice in your Sarvam workspace, which others in that workspace can use. **My Kannada** in a chat then plays your sentence in that voice. Disconnect in Settings, and delete the voice itself in Sarvam's Content Studio.
+**Settings → Set up my voice** records 12 seconds, and you listen back before saving. The recording stays in your browser. **My Kannada** in a chat sends it to Sarvam to say your line in your voice. **Manage my voice** deletes it.
 
 ## Where things are
 

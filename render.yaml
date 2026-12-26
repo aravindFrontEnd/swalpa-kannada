@@ -19,6 +19,3 @@ services:
       # Sarvam requests a day for all visitors together. One spoken turn uses several.
       - key: AI_DAILY_REQUEST_LIMIT
         value: "1000"
-      # Hides My voice, so visitors' voices are not saved in the owner's Sarvam workspace.
-      - key: VITE_PUBLIC_DEMO
-        value: "true"

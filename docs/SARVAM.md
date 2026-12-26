@@ -10,7 +10,7 @@ Every call goes from the Swalpa server to `api.sarvam.ai`. The API key stays on 
 | Bulbul | `bulbul:v3` | `/text-to-speech/stream`, `/text-to-speech` | Every spoken line |
 | Token Factory | `glm5.3-flash` | `/v2/chat/completions` | Photos in Snap & learn |
 | Dictate | | `/v2/dictate` | My day |
-| Voice Cloning | | `/voices/create`, `/voices/clone` | My voice |
+| Voice Cloning | | `/voices/clone` | My voice |
 | Translate | `sarvam-translate:v1` | `/translate` | Second translation when the first scores low |
 | Transliterate | | `/transliterate` | Messages typed in English letters, turned into their own script |
 | Language ID | | `/text-lid` | Working out the language of a typed message |
@@ -42,7 +42,7 @@ Speak for up to 20 seconds. **Dictate** turns it into clean text, and **Sarvam 1
 
 ## My voice
 
-Record 12 seconds, listen back and give consent. **Voice Cloning** saves a voice in your Sarvam workspace, and **My Kannada** plays your lines with it. Others in that workspace can use the voice. Delete it in Content Studio → Voice Library → My voices.
+Record 12 seconds, listen back and give consent. The recording stays in the learner’s browser. When they tap **My Kannada**, it goes to **Voice Cloning** as `ref_audio` with that one line, so no voice is saved in your Sarvam workspace. **Delete my voice** removes the recording from the browser.
 
 ## Not on a screen yet
 

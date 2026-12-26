@@ -7,7 +7,8 @@ import { request } from "./ai/sarvam";
 import { stop } from "./core";
 import "./personal.css";
 
-const storageKey = "swalpa-personal-voice";
+// The recording itself. It stays in this browser until the learner deletes it.
+const storageKey = "swalpa-my-voice-1";
 const clips = new Map<string, string>();
 function read() {
   return localStorage.getItem(storageKey) || "";
@@ -28,18 +29,19 @@ export function useMyVoice() {
   return useSyncExternalStore(subscribe, read);
 }
 export async function personalAudio(text: string) {
-  const token = read();
-  if (!token) throw Error("Set up your voice first.");
-  const key = JSON.stringify([token, text]);
-  const hit = clips.get(key);
+  const sample = read();
+  if (!sample) throw Error("Set up your voice first.");
+  const hit = clips.get(text);
   if (hit) return hit;
   const { audioUrl } = await request<{ audioUrl: string }>("personal/speak", {
-    token,
+    sample,
     text,
+    // Saving a voice needs the learner's consent.
+    consent: true,
   });
-  if (token !== read()) throw Error("Voice disconnected.");
+  if (sample !== read()) throw Error("Your voice was deleted.");
   if (clips.size >= 24) clips.delete(clips.keys().next().value!);
-  clips.set(key, audioUrl);
+  clips.set(text, audioUrl);
   return audioUrl;
 }
 
@@ -97,10 +99,8 @@ export function VoiceSetup({
   setupOnly?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const token = useMyVoice();
-  // The public demo has no voice setup. See render.yaml.
-  if (import.meta.env.VITE_PUBLIC_DEMO === "true") return null;
-  if (setupOnly && token && !open) return null;
+  const saved = useMyVoice();
+  if (setupOnly && saved && !open) return null;
   return (
     <>
       <button
@@ -113,7 +113,7 @@ export function VoiceSetup({
         }}
       >
         <Volume2 size={18} />
-        {token ? "Manage my voice" : "Set up my voice"}
+        {saved ? "Manage my voice" : "Set up my voice"}
       </button>
       {open &&
         createPortal(<Setup close={() => setOpen(false)} />, document.body)}
@@ -121,12 +121,11 @@ export function VoiceSetup({
   );
 }
 function Setup({ close }: { close: () => void }) {
-  const token = useMyVoice();
+  const saved = useMyVoice();
   const dialog = useRef<HTMLDialogElement>(null);
   const [lang, language] = useState<keyof typeof passages>("ta-IN");
   const [audio, setAudio] = useState(""),
     [consent, agree] = useState(false),
-    [busy, setBusy] = useState(false),
     [recording, record] = useState(false),
     [error, report] = useState("");
   useEffect(() => {
@@ -134,33 +133,19 @@ function Setup({ close }: { close: () => void }) {
     el.showModal();
     return () => el.close();
   }, []);
-  async function save() {
-    setBusy(true);
+  /** Saves the recording in this browser, or deletes it. */
+  function keep(sample?: string) {
     report("");
     try {
-      if (token) {
-        await request("personal/unlink", { token });
-        localStorage.removeItem(storageKey);
-      } else {
-        if (!consent || !audio) return;
-        localStorage.setItem(storageKey + "-check", "1");
-        localStorage.removeItem(storageKey + "-check");
-        const result = await request<{ token: string }>("personal/create", {
-          language: lang,
-          audio,
-          consent,
-        });
-        localStorage.setItem(storageKey, result.token);
-      }
-      window.dispatchEvent(new Event(storageKey));
-      setAudio("");
-      agree(false);
-      if (token) close();
-    } catch (e) {
-      report((e as Error).message);
-    } finally {
-      setBusy(false);
+      if (sample) localStorage.setItem(storageKey, sample);
+      else localStorage.removeItem(storageKey);
+    } catch {
+      return report("This browser could not save your voice.");
     }
+    window.dispatchEvent(new Event(storageKey));
+    setAudio("");
+    agree(false);
+    if (!sample) close();
   }
   return (
     <dialog
@@ -169,25 +154,24 @@ function Setup({ close }: { close: () => void }) {
       className="personal-dialog"
       onCancel={(e) => {
         e.preventDefault();
-        if (!busy) close();
+        close();
       }}
     >
       <h2 id="voice-heading">
-        {token ? "Your voice is ready" : "Hear yourself in Kannada"}
+        {saved ? "Your voice is ready" : "Hear yourself in Kannada"}
       </h2>
-      {token ? (
+      {saved ? (
         <>
           <p>
             Tap <strong>My Kannada</strong> under your translated message. The
             other person keeps their own voice.
           </p>
           <p>
-            Disconnecting removes access from this browser. To delete the clone,
-            remove <b>Swalpa-{token.slice(0, 8)}</b> in Sarvam Content Studio →
-            Voice Library → My voices.
+            Your recording is only in this browser. Deleting it removes it at
+            once.
           </p>
-          <button className="choice" disabled={busy} onClick={save}>
-            Disconnect voice
+          <button className="choice" onClick={() => keep()}>
+            Delete my voice
           </button>
         </>
       ) : (
@@ -196,7 +180,7 @@ function Setup({ close }: { close: () => void }) {
             <>
               <p>
                 Read aloud at your usual pace. You can review the recording
-                before sending it.
+                before saving it.
               </p>
               <select
                 aria-label="Sample language"
@@ -217,7 +201,7 @@ function Setup({ close }: { close: () => void }) {
               </p>
               <VoiceChatRecorder
                 sample
-                disabled={busy}
+                disabled={false}
                 onStart={() => {
                   record(true);
                   report("");
@@ -237,7 +221,6 @@ function Setup({ close }: { close: () => void }) {
               <audio controls src={"data:audio/wav;base64," + audio} />
               <button
                 className="choice"
-                disabled={busy}
                 onClick={() => {
                   setAudio("");
                   agree(false);
@@ -247,34 +230,33 @@ function Setup({ close }: { close: () => void }) {
                 Record again
               </button>
               <p>
-                Sarvam stores the sample and clone. Everyone in your Sarvam
-                workspace can use this voice. Only continue on a trusted device
-                and workspace. Generation uses credits.
+                Your recording stays in this browser, and you can delete it at
+                any time. When you tap <b>My Kannada</b>, it goes to Sarvam to
+                make the sound. Swalpa does not keep it.
               </p>
               <label>
                 <input
                   type="checkbox"
-                  disabled={busy}
-                  checked={consent}
+                    checked={consent}
                   onChange={(e) => agree(e.target.checked)}
                 />{" "}
-                This is my voice. I consent to Sarvam saving and cloning it for
-                speech playback.
+                This is my voice. I agree to Sarvam cloning it to speak my Kannada
+                lines.
               </label>
               <button
                 className="cta"
-                disabled={busy || !consent}
-                onClick={save}
+                disabled={!consent}
+                onClick={() => keep(audio)}
               >
-                {busy ? "Saving…" : "Save my voice"}
+                Save my voice
               </button>
             </>
           )}
         </>
       )}
       {error && <p role="alert">{error}</p>}
-      <button className="choice" disabled={busy} onClick={close}>
-        {token ? "Done" : "Cancel"}
+      <button className="choice" onClick={close}>
+        {saved ? "Done" : "Cancel"}
       </button>
     </dialog>
   );

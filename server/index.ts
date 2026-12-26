@@ -1,5 +1,5 @@
 import { loadEnvFile } from 'node:process';
-import { mkdirSync, existsSync, unlinkSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { lessonStore } from './lessons.ts';
 import { createApp } from './app.ts';
@@ -21,12 +21,6 @@ const publicHost = process.env.RENDER_EXTERNAL_HOSTNAME;
 const app = createApp({
   database: process.env.DATABASE_URL ? openDatabase(process.env.DATABASE_URL) : undefined,
   site: publicHost ? { host: publicHost, folder: fileURLToPath(new URL('../dist/', import.meta.url)) } : undefined,
-  // Visitors to a public site must not save voices in the owner's Sarvam workspace.
-  voiceLinks: publicHost ? undefined : {
-    add(token,id){writeFileSync(dataDir+'voice-'+token,id,{mode:0o600,flag:'wx'});},
-    lookup(token){const path=dataDir+'voice-'+token;return existsSync(path)?readFileSync(path,'utf8'):undefined;},
-    remove(token){const path=dataDir+'voice-'+token;if(existsSync(path))unlinkSync(path);}
-  },
   lessons: lessonStore(dataDir+'lessons.sqlite'),
   key: process.env.SARVAM_API_KEY || '', enabled: process.env.AI_ENABLED === 'true',
   dailyLimit: Number(process.env.AI_DAILY_REQUEST_LIMIT || 0),

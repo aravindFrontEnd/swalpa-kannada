@@ -136,13 +136,9 @@ function Settings() {
       <NavigationSettings />
       <h3>My progress</h3>
       <ProgressSettings />
-      {import.meta.env.VITE_PUBLIC_DEMO !== "true" && (
-        <>
-          <h3>My voice</h3>
-          <p>Hear your Kannada sentences in your own voice.</p>
-          <VoiceSetup />
-        </>
-      )}
+      <h3>My voice</h3>
+      <p>Hear your Kannada sentences in your own voice.</p>
+      <VoiceSetup />
       <h3>Offline</h3>
       <p>Warm-up words and pictures work without internet. Speaking and live talk need a connection.</p>
       <OfflineLessons />
