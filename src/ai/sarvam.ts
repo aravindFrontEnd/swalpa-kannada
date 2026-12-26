@@ -4,7 +4,7 @@ import type { Tongue } from '../languages.ts';
 import type { Line } from '../arcade/ride.ts';
 
 /** Kannada lines made from a photo or a story. */
-export type Lesson = { phrases: (Line & { score?: number })[]; said?: string };
+export type Lesson = { phrases: (Line & { score?: number })[]; said?: string; summary?: string };
 
 async function post(path: string, body: unknown, limit = 45_000): Promise<Response> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('You are offline. Connect to the internet to talk.');
@@ -58,6 +58,7 @@ export const sarvam = {
   hear(audio: Blob) { return transcribe(audio, 'kn', { practice: true }); },
   /** Processing a photo can take half a minute, so these wait longer. */
   snap: (photo: string, into: Tongue) => request<Lesson>('snap/thing', { image: photo.split(',')[1], into }, 80_000),
+  sign: (photo: string, into: Tongue) => request<Lesson>('snap/sign', { image: photo.split(',')[1], into }, 80_000),
   async story(audio: Blob, into: Tongue) { return request<Lesson>('snap/story', { ...await recorded(audio), into }, 80_000); },
   /** For chats: a new line starts playing while Bulbul is still speaking it. */
   async open(text: string, language: Tongue, scenario?: number, driver = 0): Promise<Opened> {

@@ -16,6 +16,11 @@ const modes = {
     hint: "Photograph anything. Learn to say it in Kannada.|எதையும் படம் எடுங்கள். கன்னடத்தில் சொல்லக் கற்றுக்கொள்ளுங்கள்.|किसी भी चीज़ की फ़ोटो लें। उसे कन्नड़ में कहना सीखें।|എന്തിന്റെയും ഫോട്ടോ എടുക്കൂ. കന്നഡയിൽ പറയാൻ പഠിക്കൂ.",
     busy: "Looking at your photo…|உங்கள் படத்தைப் பார்க்கிறது…|आपकी फ़ोटो देखी जा रही है…|നിങ്ങളുടെ ഫോട്ടോ നോക്കുന്നു…",
   },
+  sign: {
+    name: "A sign|ஒரு பலகை|कोई बोर्ड|ഒരു ബോർഡ്",
+    hint: "Photograph a Kannada sign or menu. Find out what it says.|கன்னடப் பலகை அல்லது மெனுவைப் படம் எடுங்கள். அது என்ன சொல்கிறது என்று அறியுங்கள்.|कन्नड़ बोर्ड या मेन्यू की फ़ोटो लें। जानें उस पर क्या लिखा है।|കന്നഡ ബോർഡിന്റെയോ മെനുവിന്റെയോ ഫോട്ടോ എടുക്കൂ. അതിൽ എന്താണെന്ന് അറിയൂ.",
+    busy: "Reading the Kannada…|கன்னடத்தைப் படிக்கிறது…|कन्नड़ पढ़ी जा रही है…|കന്നഡ വായിക്കുന്നു…",
+  },
   story: {
     name: "My day|என் நாள்|मेरा दिन|എന്റെ ദിവസം",
     hint: "Talk about your day in any language. Learn to tell it in Kannada.|எந்த மொழியிலும் உங்கள் நாளைப் பற்றிப் பேசுங்கள். அதைக் கன்னடத்தில் சொல்லக் கற்றுக்கொள்ளுங்கள்.|किसी भी भाषा में अपने दिन के बारे में बताएँ। उसे कन्नड़ में कहना सीखें।|ഏത് ഭാഷയിലും നിങ്ങളുടെ ദിവസത്തെക്കുറിച്ച് പറയൂ. അത് കന്നഡയിൽ പറയാൻ പഠിക്കൂ.",
@@ -82,12 +87,15 @@ export function Snap() {
   function send(image: string) {
     setLive(false);
     setPhoto(image);
-    if (mode !== "story") void learn(() => sarvam.snap(image, into));
+    if (mode !== "story")
+      void learn(() => (mode === "sign" ? sarvam.sign : sarvam.snap)(image, into));
   }
   async function pick(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file) return;
+    if (file) await open(file);
+  }
+  async function open(file: Blob) {
     setError("");
     try {
       const picture = await createImageBitmap(file);
@@ -160,6 +168,19 @@ export function Snap() {
             {t("Choose a photo|படத்தைத் தேர்ந்தெடு|फ़ोटो चुनें|ഫോട്ടോ തിരഞ്ഞെടുക്കൂ")}
             <input type="file" accept="image/*" onChange={pick} />
           </label>
+          {mode === "sign" && !photo && (
+            <button
+              className="sample-sign"
+              onClick={async () => {
+                const sample = await fetch("/sample-sign.jpg").catch(() => undefined);
+                if (sample?.ok) await open(await sample.blob());
+                else setError("The sample could not be opened. Choose a photo instead.");
+              }}
+            >
+              <img src="/sample-sign.jpg" alt="" />
+              {t("Try this sample sign|இந்த மாதிரிப் பலகையை முயன்று பாருங்கள்|यह नमूना बोर्ड आज़माएँ|ഈ മാതൃകാ ബോർഡ് പരീക്ഷിക്കൂ")}
+            </button>
+          )}
         </>
       )}
       {error && <p role="alert">{error}</p>}
@@ -245,7 +266,7 @@ function Learned({
   again: () => void;
 }) {
   const { t, d, update } = useApp();
-  const { phrases, said } = result;
+  const { phrases, said, summary } = result;
   const into = menuTongues[d.lang];
   const [practice, setPractice] = useState<Record<number, Practice>>({}),
     // The line being said. Its own recorder must stay usable.
@@ -281,6 +302,11 @@ function Learned({
       {said && (
         <p>
           <b>{t("You said|நீங்கள் சொன்னது|आपने कहा|നിങ്ങൾ പറഞ്ഞത്")}:</b> {said}
+        </p>
+      )}
+      {summary && (
+        <p className="sign-says">
+          <b>{t("What it says|இது சொல்வது|इस पर लिखा है|ഇതിൽ പറയുന്നത്")}:</b> {summary}
         </p>
       )}
       <h3>{t("Learn these|இவற்றைக் கற்றுக்கொள்|इन्हें सीखें|ഇവ പഠിക്കൂ")}</h3>

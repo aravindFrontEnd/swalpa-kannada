@@ -8,6 +8,7 @@ Every call goes from the Swalpa server to `api.sarvam.ai`. The API key stays on 
 | Sarvam 105B | `sarvam-105b-conversations` | `/v2/chat/completions` | Talk, Snap & learn, My day |
 | Sarvam Prism | `sarvam-prism` | `/v2/systemone` | Meaning score, bad language, character mood, nicknames |
 | Bulbul | `bulbul:v3` | `/text-to-speech/stream`, `/text-to-speech` | Every spoken line |
+| Document AI | | `/doc-ai/v1/job/parse` | Kannada signs and menus |
 | Token Factory | `glm5.3-flash` | `/v2/chat/completions` | Photos in Snap & learn |
 | Dictate | | `/v2/dictate` | My day |
 | Voice Cloning | | `/voices/clone` | My voice |
@@ -48,6 +49,6 @@ Speak for up to 20 seconds. **Dictate** turns it into clean text, and **Sarvam 1
 
 Record 12 seconds, listen back and give consent. The recording stays in the learner’s browser. When they tap **My Kannada**, it goes to **Voice Cloning** as `ref_audio` with that one line, so no voice is saved in your Sarvam workspace. **Delete my voice** removes the recording from the browser.
 
-## Not on a screen yet
+## Read a sign
 
-The server can also read Kannada signs with Sarvam’s document API (`/doc-ai/v1/job/parse`). No screen uses it yet.
+**Document AI** reads the Kannada in the photo as a short job: Swalpa sends the picture, waits for it to finish and collects the text. **Sarvam 105B** then writes a summary and picks up to four lines. Swalpa checks that each line really is on the sign. **Prism** scores each meaning.

@@ -56,6 +56,7 @@ Chats stay in the browser tab. Saved sentences and progress stay in the browser,
 On the first screen, choose **Snap & learn**.
 
 - **A thing** · Photograph any object. Learn its Kannada name and two sentences.
+- **A sign** · Photograph a Kannada sign or menu. Learn what it says.
 - **My day** · Talk about your day in any language, for up to 20 seconds. Learn to tell it in Kannada.
 
 Each photo or story uses Sarvam credits. `SARVAM_VISION_MODEL` in `server/.env` changes the model that sees photos.

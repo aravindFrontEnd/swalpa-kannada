@@ -23,6 +23,7 @@ Every live AI feature in Swalpa runs on Sarvam.
 | **Bulbul v3** · text to speech | Gives each character their own voice, and starts speaking before the clip is finished. | [server/app.ts](server/app.ts) · [characters.ts](src/arcade/characters.ts) |
 | **Voice Cloning** | Plays your Kannada line in your own voice, with your consent. | [server/personal.ts](server/personal.ts) |
 | **Dictate** | Cleans up your spoken story in My day before it becomes Kannada lines. | [server/snap.ts](server/snap.ts) |
+| **Document AI** · reads documents | Reads the Kannada on a photo of a sign or menu. | [server/snap.ts](server/snap.ts) |
 | **Token Factory** · GLM 5.3 Flash | Names the thing in your photo for Snap & learn. | [server/snap.ts](server/snap.ts) |
 | **Translate v1, Transliterate and Language ID** | Translate gives a second translation when the first scores low. Transliterate turns a message typed in English letters, such as “eppadi irukkeenga”, into its own script. Language ID works out which language you typed. | [arcadeTranslation.ts](server/arcadeTranslation.ts) |
 
@@ -36,6 +37,7 @@ More detail, with the API path for each: [docs/SARVAM.md](docs/SARVAM.md).
 - **Talk** · Speak or type to any of six characters. Tap **Say the line** to practise the Kannada aloud.
 - **Use your own language** · English, Hindi, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia or Kannada. The menus change too.
 - **Snap & learn** · Upload a photo and learn its Kannada name with two useful sentences.
+- **Read a sign** · Photograph a Kannada sign or menu. Find out what it says, and learn to say it.
 - **My day** · Talk about your day, say in Tamil, and learn to tell it in Kannada.
 - **Make the chat yours** · Change the colour and doodles. Hide the English or the pronunciation when you want a challenge.
 - **How to use** · A short guide in every menu language, one tap away at the top of the screen.
@@ -120,7 +122,23 @@ Kannada text should be reviewed by a native speaker before a wider release. Char
 | **Day 1** · Dec 25 | Four characters, live Kannada conversations and photo lessons | Done |
 | **Day 2** · Dec 26 | New cassette home, 3D characters, 11 languages, Snap & learn, My day, more Sarvam products and progress saved in a database | Done |
 | **Day 3** · Dec 27 | Leaderboard scored by Saaras, with nicknames checked by Prism, and a How to use guide | Done |
-| **Days 4–5** · Dec 28–29 | Read Kannada signs, a better phone app, and a live view of Sarvam at work | Planned |
+| **Day 4** · Dec 28 | Read Kannada signs with Document AI, and install Swalpa on a phone | Done |
+| **Day 5** · Dec 29 | A live view of Sarvam at work | Planned |
+
+### Day 4 · Read the signs around you
+
+<p align="center">
+  <img src="docs/images/sign.jpg" width="70%" alt="A yellow Kannada road sign, with its meaning in English and each line to learn">
+</p>
+
+Open **Snap & learn → A sign** and photograph a Kannada sign, or try the sample. Four Sarvam products work on it:
+
+1. **Document AI** reads the Kannada in the photo.
+2. **Sarvam 105B** explains it in your language and picks the lines worth learning. Swalpa drops any line that is not on the sign.
+3. **Prism** checks each meaning.
+4. **Bulbul** reads the lines aloud, and **Saaras** listens when you repeat them.
+
+**On your phone** · Add Swalpa to your home screen from **Settings**. Chat buttons are easier to tap, and the cassette fits when the phone is held sideways.
 
 ### Day 3 · Speak to climb the leaderboard
 
@@ -146,8 +164,6 @@ Points are for fun. They come from the learner’s browser, so they are not proo
 - Progress saved in Postgres, with a private code to continue on another device.
 - The old lesson screens and their media are gone, so the project is much smaller.
 
-### Days 4–5 · What’s next
+### Day 5 · What’s next
 
-- **Read a sign** · Photograph a Kannada sign, and Sarvam Document AI reads it.
-- **Mobile friendly** · Polish every screen for phones, where most people will practise.
 - **Sarvam at work** · See which Sarvam product did what in each chat turn.

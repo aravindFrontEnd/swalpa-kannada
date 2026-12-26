@@ -23,7 +23,7 @@ async function run(width) {
     sent.push([path, body]);
     if (path.endsWith("transcribe")) return route.fulfill({ json: { text: "ಛತ್ರಿ", language: "kn" } });
     if (fail) { fail = false; return route.fulfill({ status: 422, json: { error: "Move closer and show one thing." } }); }
-    return route.fulfill({ json: { phrases, ...(path.endsWith("story") && { said: "I lost my umbrella." }) } });
+    return route.fulfill({ json: { phrases, ...(path.endsWith("story") && { said: "I lost my umbrella." }), ...(path.endsWith("sign") && { summary: "Umbrellas are sold here." }) } });
   });
   await page.goto(app.resolvedUrls.local[0]);
   const wide = async (name) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + " is too wide at " + width);
@@ -37,7 +37,7 @@ async function run(width) {
     if ([4, 9, 10].includes(i)) await shot("home-" + i + "-");
     await page.getByRole("button", { name: label("Snap & learn|படம் எடுத்துக் கற்றுக்கொள்|फ़ोटो से सीखें|ഫോട്ടോയിൽ നിന്ന് പഠിക്കൂ", i) }).click();
     await wide(name + " snap");
-    assert.equal(await page.locator(".skill-switch button").count(),2);
+    assert.equal(await page.locator(".skill-switch button").count(),3);
     if(i===0) await shot("english");
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await page.getByRole("button", { name: label("Words|சொற்கள்|शब्द|വാക്കുകൾ", i), exact: true }).click();
@@ -75,14 +75,18 @@ async function run(width) {
   await click(t("Try another"));
   await page.locator('input[type="file"]').setInputFiles("package.json");
   await page.getByText("could not be opened").waitFor();
+  await page.locator(".skill-switch").getByRole("button", { name: t("A sign") }).click();
+  await page.locator(".sample-sign").click();
+  await page.getByText("Umbrellas are sold here.").waitFor();
+  await wide("sign");
   await page.locator(".skill-switch").getByRole("button", { name: t("My day") }).click();
   await page.locator(".voice-mic").click();
   await page.waitForTimeout(700);
   await click(/^Done · /);
   await page.getByText("I lost my umbrella.").waitFor();
-  assert.deepEqual(sent.map(([path]) => path), ["snap/thing", "snap/thing", "speech/transcribe", "snap/story"]);
+  assert.deepEqual(sent.map(([path]) => path), ["snap/thing", "snap/thing", "speech/transcribe", "snap/sign", "snap/story"]);
   assert.deepEqual(errors, []);
-  console.log(width, "11 menus, camera, photo, story, speaking and review passed");
+  console.log(width, "11 menus, camera, photo, sign, story, speaking and review passed");
 }
 try { await Promise.all([run(1366), run(390)]); }
 finally { await browser.close(); await app.close(); }

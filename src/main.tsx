@@ -15,6 +15,7 @@ import { Practice } from "./Practice";
 import { VoiceSetup } from "./PersonalVoice";
 import { ProgressSettings } from "./ProgressSettings";
 import { startSync } from "./sync";
+import { InstallApp } from "./install";
 import { Leaderboard } from "./Leaderboard";
 import { Guide } from "./Guide";
 import { OfflineLessons, startOffline } from "./offline";
@@ -27,6 +28,7 @@ import { NavigationSettings, useFeedback } from "./feedback";
 import "@fontsource/kalam/latin-700.css";
 import "./tapes.css";
 import "./arcade/conversation.css";
+import "./phone.css";
 
 function App() {
   const model = useModel();
@@ -141,6 +143,7 @@ function Settings() {
       <NavigationSettings />
       <h3>My progress</h3>
       <ProgressSettings />
+      <InstallApp />
       <h3>My voice</h3>
       <p>Hear your Kannada sentences in your own voice.</p>
       <VoiceSetup />
