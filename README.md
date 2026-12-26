@@ -4,6 +4,8 @@
 
 *Swalpa* means “a little”. Practise a Bengaluru conversation before you need it: speak your own language, see and hear it in Kannada, and get a real reply from a 3D character.
 
+**[▶ Watch the demo video](https://youtu.be/JmS_729-6dc)** · 5 minutes
+
 <p align="center">
   <img src="docs/images/home.png" width="49%" alt="Home screen with six cassette tapes, one for each place in Bengaluru">
   <img src="docs/images/talk.jpg" width="49%" alt="Chat with Ravi the auto driver, with each line in Kannada, English letters and English">
