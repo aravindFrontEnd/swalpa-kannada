@@ -1,0 +1,47 @@
+# How Swalpa uses Sarvam AI
+
+Every call goes from the Swalpa server to `api.sarvam.ai`. The API key stays on the server and never reaches the browser.
+
+| Product | Model | API path | Used in |
+| --- | --- | --- | --- |
+| Saaras | `saaras:v4` | `/speech-to-text` | Talk, Say the line |
+| Sarvam 105B | `sarvam-105b-conversations` | `/v2/chat/completions` | Talk, Snap & learn, My day |
+| Sarvam Prism | `sarvam-prism` | `/v2/systemone` | Meaning score, bad language, character mood |
+| Bulbul | `bulbul:v3` | `/text-to-speech/stream`, `/text-to-speech` | Every spoken line |
+| Token Factory | `glm5.3-flash` | `/v2/chat/completions` | Photos in Snap & learn |
+| Dictate | | `/v2/dictate` | My day |
+| Voice Cloning | | `/voices/create`, `/voices/clone` | My voice |
+| Translate | `sarvam-translate:v1` | `/translate` | Second translation when the first scores low |
+| Transliterate | | `/transliterate` | Kannada in English letters |
+
+The chat, photo and speech models can be changed in `server/.env`. See [server/.env.example](../server/.env.example).
+
+## Talk
+
+1. You tap the mic and speak. **Saaras** writes down what you said and detects the language.
+2. **Sarvam 105B** puts your sentence into spoken Kannada and answers as the character, using the recent conversation.
+3. **Prism** scores whether each Kannada line keeps its meaning. If your line scores low, **Translate** gives a second version.
+4. **Transliterate** adds the reading in English letters.
+5. **Bulbul** speaks the reply in the character’s voice, starting before the whole clip is ready.
+
+Swalpa also checks that numbers such as ₹120 survive the translation.
+
+## Say the line
+
+Repeat the Kannada line aloud. **Saaras** runs in verbatim mode, and Swalpa marks the words it did not hear. It checks words, not accent.
+
+## Snap & learn
+
+A vision model on **Token Factory** names the thing in your photo. **Sarvam 105B** writes the Kannada word and two sentences, **Prism** checks them, and **Bulbul** reads them aloud.
+
+## My day
+
+Speak for up to 20 seconds. **Dictate** turns it into clean text, and **Sarvam 105B** makes short Kannada lines you can practise.
+
+## My voice
+
+Record 12 seconds, listen back and give consent. **Voice Cloning** saves a voice in your Sarvam workspace, and **My Kannada** plays your lines with it. Others in that workspace can use the voice. Delete it in Content Studio → Voice Library → My voices.
+
+## Not on a screen yet
+
+The server can also read Kannada signs with Sarvam’s document API (`/doc-ai/v1/job/parse`). No screen uses it yet.

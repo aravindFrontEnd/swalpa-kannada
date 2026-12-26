@@ -1,8 +1,9 @@
+import { passages } from "./voicePassages";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Volume2 } from "lucide-react";
 import { VoiceChatRecorder } from "./VoiceChatRecorder";
-import { request } from "./ai/SarvamAIProvider";
+import { request } from "./ai/sarvam";
 import { stop } from "./core";
 import "./personal.css";
 
@@ -72,30 +73,37 @@ async function sampleWav(blob: Blob) {
     binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
   return btoa(binary);
 }
-const passages = {
-  "ta-IN":
-    "வணக்கம்! நான் இன்று பெங்களூரில் இருக்கிறேன். காலையில் வீட்டிலிருந்து கிளம்பி ஆட்டோவில் மெட்ரோ நிலையத்திற்குப் போகிறேன். தினமும் கொஞ்சம் கொஞ்சமாகக் கன்னடம் பேசக் கற்றுக்கொள்கிறேன்.",
-  "en-IN":
-    "Hello! I am learning to speak Kannada in Bengaluru. This morning I am taking an auto to the metro station. Every day I practise a few new words with my friends.",
-  "kn-IN":
-    "ನಮಸ್ಕಾರ! ನಾನು ಬೆಂಗಳೂರಿನಲ್ಲಿ ಕನ್ನಡ ಕಲಿಯುತ್ತಿದ್ದೇನೆ. ಇಂದು ಬೆಳಿಗ್ಗೆ ಆಟೋದಲ್ಲಿ ಮೆಟ್ರೋ ನಿಲ್ದಾಣಕ್ಕೆ ಹೋಗುತ್ತಿದ್ದೇನೆ. ಪ್ರತಿದಿನ ನನ್ನ ಸ್ನೇಹಿತರ ಜೊತೆ ಸ್ವಲ್ಪ ಸ್ವಲ್ಪ ಕನ್ನಡ ಮಾತನಾಡುತ್ತೇನೆ.",
+const sampleLabels: Record<keyof typeof passages, string> = {
+  "ta-IN": "தமிழ் · Tamil",
+  "en-IN": "English",
+  "kn-IN": "ಕನ್ನಡ · Kannada",
+  "hi-IN": "हिन्दी · Hindi",
+  "te-IN": "తెలుగు · Telugu",
+  "ml-IN": "മലയാളം · Malayalam",
+  "mr-IN": "मराठी · Marathi",
+  "bn-IN": "বাংলা · Bengali",
+  "gu-IN": "ગુજરાતી · Gujarati",
+  "pa-IN": "ਪੰਜਾਬੀ · Punjabi",
+  "od-IN": "ଓଡ଼ିଆ · Odia",
 };
+
 export function VoiceSetup({
-  profile = false,
   disabled = false,
   onOpen = stop,
+  setupOnly = false,
 }: {
-  profile?: boolean;
   disabled?: boolean;
   onOpen?: () => void;
+  setupOnly?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const token = useMyVoice();
+  if (setupOnly && token && !open) return null;
   return (
     <>
       <button
         type="button"
-        className={profile ? "choice" : "voice-listen"}
+        className="choice"
         disabled={disabled}
         onClick={() => {
           onOpen();
@@ -168,8 +176,8 @@ function Setup({ close }: { close: () => void }) {
       {token ? (
         <>
           <p>
-            Tap <strong>My Kannada</strong> under your translated message. Ravi
-            keeps his own voice.
+            Tap <strong>My Kannada</strong> under your translated message. The
+            other person keeps their own voice.
           </p>
           <p>
             Disconnecting removes access from this browser. To delete the clone,
@@ -196,11 +204,13 @@ function Setup({ close }: { close: () => void }) {
                   language(e.target.value as keyof typeof passages)
                 }
               >
-                <option value="ta-IN">தமிழ்</option>
-                <option value="en-IN">English</option>
-                <option value="kn-IN">ಕನ್ನಡ</option>
+                {Object.entries(sampleLabels).map(([code, label]) => (
+                  <option key={code} value={code}>
+                    {label}
+                  </option>
+                ))}
               </select>
-              <p className="passage" lang={lang}>
+              <p className="passage" lang={lang === "od-IN" ? "or-IN" : lang}>
                 {passages[lang]}
               </p>
               <VoiceChatRecorder

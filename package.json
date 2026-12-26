@@ -4,18 +4,23 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node smoke.mjs",
-    "test:ai": "node --test ai.test.mjs",
-    "test:ai:browser": "node ai.browser.mjs",
+    "test": "node --test *.test.mjs server/server.test.mjs",
     "test:server": "node --test server/server.test.mjs",
     "server": "node --use-system-ca server/index.ts",
     "dev": "vite",
     "dev:voice": "node --use-system-ca --import ./server/index.ts ./node_modules/vite/bin/vite.js",
-    "test:arcade": "node --test arcade.test.mjs && node arcade.browser.mjs",
-    "test:voice": "node sarvam.browser.mjs",
+    "test:arcade": "node --test arcade.test.mjs accuracy.test.mjs && node arcade.browser.mjs",
+    "test:recap": "node --test recap.test.mjs && node recap.browser.mjs",
+    "test:load": "node --test offline.test.mjs && node firstload.browser.mjs",
+    "test:3d": "node --test stage.test.mjs && node stage.browser.mjs",
+    "test:voice": "node personal.browser.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "postbuild": "node offline.mjs"
+    "postbuild": "node offline.mjs",
+    "test:chats": "node scenarios.browser.mjs && node chat.browser.mjs",
+    "test:snap": "node --test snap.test.mjs languages.test.mjs && node snap.browser.mjs",
+    "test:lesson": "node --test lesson.test.mjs && node lesson.browser.mjs",
+    "people": "node people.mjs"
   },
   "keywords": [],
   "author": "",
@@ -24,20 +29,21 @@
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",
     "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/kalam": "^6.0.0",
     "@fontsource/noto-sans-kannada": "^5.3.1",
-    "@types/canvas-confetti": "^1.9.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "canvas-confetti": "^1.9.4",
     "lucide-react": "^1.96.0",
     "playwright": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "^0.35.6",
+    "three": "^0.188.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"
   },
   "devDependencies": {
+    "@types/three": "^0.188.0",
     "prettier": "^3.10.3"
   }
 }

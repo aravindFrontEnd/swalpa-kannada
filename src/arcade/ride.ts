@@ -1,21 +1,67 @@
-export const drivers = [{ name: "Ravi" }, { name: "Manju" }];
-export type Line = { kn: string; roman: string; en: string; ta: string };
-export type Move = { kannada: string; roman: string };
+import type { Feeling } from "./faces.ts";
+import type { Tongue } from "../languages.ts";
+import { lines } from "./lines.ts";
+export const drivers = [
+  { name: "Ravi", speaker: "shubh" },
+  { name: "Manju", speaker: "rohan" },
+];
+/** Kannada, its reading and English, plus the meaning in other languages when known. */
+export type Line = { kn: string; roman: string; en: string } & {
+  [language in Tongue]?: string;
+};
+export type Move = {
+  kannada: string;
+  roman: string;
+  /** The Kannada translated back, to show what it really says. */
+  meaning?: string;
+  /** Sarvam's probability, 0 to 1, that the Kannada matches the original. */
+  score?: number;
+  failed?: boolean;
+};
+/** Lesson-line words Sarvam heard: on the first try, and on the best one. */
+export type Practice = { first: number; best: number; total: number };
 export type Turn = {
+  id?: string;
+  /** The reply is here, and the Kannada for the learner's line is on its way. */
+  translating?: boolean;
+  practice?: Practice;
   original: string;
+  /** The language the learner used, when it was not Kannada. */
+  language?: Tongue;
+  /** Bad language: the words themselves are never kept. */
+  foul?: boolean;
   style?: DriverStyle;
   move: Move;
   driver: string;
   reply: Line;
   recording?: string;
   unclear?: boolean;
+  feeling?: Feeling;
+  replyScore?: number;
+  /** What the learner could say next. */
+  ideas?: string[];
 };
-export const styles = ["Warm", "Cunning", "Rude"] as const;
+export const styles = [
+  "Natural",
+  "Warm",
+  "Strict",
+  "Cunning",
+  "Rude",
+  "Filmy",
+] as const;
 export type DriverStyle = (typeof styles)[number];
 export function driverStyle(value: unknown): DriverStyle {
-  return styles.find((style) => style === value) ?? "Warm";
+  return styles.find((style) => style === value) ?? "Natural";
 }
-export function initial(style: DriverStyle = "Warm") {
+const openings = {
+  Natural: "warm",
+  Filmy: "filmy",
+  Warm: "warm",
+  Strict: "strict",
+  Cunning: "cunning",
+  Rude: "rude",
+} as const;
+export function initial(style: DriverStyle = "Natural") {
   return {
     driver: 0,
     style,
@@ -24,39 +70,20 @@ export function initial(style: DriverStyle = "Warm") {
     meter: false,
     complete: false,
     memory: "",
-    reply:
-      style === "Rude"
-        ? {
-            kn: "ಎಲ್ಲಿಗೆ? ಬೇಗ ಹೇಳಿ.",
-            roman: "Ellige? Bega heli.",
-            en: "Where to? Make it quick.",
-            ta: "எங்கே? சீக்கிரம் சொல்லுங்க.",
-          }
-        : style === "Cunning"
-          ? {
-              kn: "ಎಲ್ಲಿಗೆ ಹೋಗಬೇಕು? ದರ ಮಾತಾಡೋಣ.",
-              roman: "Ellige hogabeku? Dara maatadona.",
-              en: "Where to? Let’s talk price.",
-              ta: "எங்கே போகணும்? விலையைப் பேசலாம்.",
-            }
-          : {
-              kn: "ನಮಸ್ಕಾರ! ಹೇಗಿದ್ದೀರಾ?",
-              roman: "Namaskara! Hegiddira?",
-              en: "Hello! How are you?",
-              ta: "வணக்கம்! எப்படி இருக்கிறீர்கள்?",
-            },
+    reply: lines[openings[style]] as Line,
   };
 }
 export type Ride = ReturnType<typeof initial>;
-export const prompts = {
-  hello: "How is your day going?",
-  traffic: "How’s the traffic today?",
-  repeat: "Could you say that again?",
-  meter: "Could we use the meter?",
-  change: "Call another auto",
-};
-export const storageKey = "swalpa.arcade.chat.v2";
-export const freshChat = (style: DriverStyle = "Warm") => ({
+export const prompts = { change: "Call another auto" };
+/** Ways to begin with the auto driver. */
+export const openers = [
+  "Can you take me to the metro station?",
+  "How much to Majestic?",
+  "Could we use the meter?",
+  "How is your day going?",
+];
+export const storageKey = "swalpa.arcade.chat.v3";
+export const freshChat = (style: DriverStyle = "Natural") => ({
   ride: initial(style),
   history: [] as Turn[],
 });
@@ -68,6 +95,16 @@ export function restoreChat(key = storageKey): Conversation {
       return {
         ...saved,
         ride: { ...saved.ride, style: driverStyle(saved.ride.style) },
+        // A translation that was still on its way when the page closed is lost.
+        history: saved.history.map((turn: Turn) =>
+          turn.translating
+            ? {
+                ...turn,
+                translating: undefined,
+                move: { ...turn.move, failed: true },
+              }
+            : turn,
+        ),
       };
   } catch {
     /* Storage may be unavailable in private browsing. */

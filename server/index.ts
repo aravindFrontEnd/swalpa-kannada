@@ -24,8 +24,9 @@ const app = createApp({
   lessons: lessonStore(dataDir+'lessons.sqlite'),
   key: process.env.SARVAM_API_KEY || '', enabled: process.env.AI_ENABLED === 'true',
   dailyLimit: Number(process.env.AI_DAILY_REQUEST_LIMIT || 0),
-  model: process.env.SARVAM_LLM_MODEL || undefined, sttModel: process.env.SARVAM_STT_MODEL || undefined,
+  model: process.env.SARVAM_LLM_MODEL || undefined, visionModel: process.env.SARVAM_VISION_MODEL || undefined, sttModel: process.env.SARVAM_STT_MODEL || undefined,
   ttsModel: process.env.SARVAM_TTS_MODEL || undefined, voice: process.env.SARVAM_TTS_VOICE || undefined, usage,
   saveUsage(value) { writeFileSync(usagePath + '.tmp', JSON.stringify(value)); renameSync(usagePath + '.tmp', usagePath); },
 });
-app.listen(8787, '127.0.0.1', () => console.log('Swalpa AI backend: http://127.0.0.1:8787 (local testing only)'));
+const port = Number(process.env.SWALPA_API_PORT || 8787);
+app.listen(port, '127.0.0.1', () => console.log(`Swalpa AI backend at http://127.0.0.1:${port} (local testing only)`));

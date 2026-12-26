@@ -1,0 +1,89 @@
+.snap-photo {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  max-height: 46svh;
+  object-fit: contain;
+  margin: 14px auto;
+  border-radius: 22px;
+  background: #2b221a12;
+}
+.snap .snap-file {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.snap .snap-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+}
+.snap-file:focus-within {
+  outline: 3px solid #ffba48;
+  outline-offset: 2px;
+}
+.snap > small {
+  display: block;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.snap-result ol {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+}
+.snap-result li {
+  padding: 16px 4px;
+  border-top: 1px solid #3b2c1c2e;
+}
+.snap-result li h2 {
+  font-size: 26px;
+}
+.snap-result li.main h2 {
+  font-size: 40px;
+}
+.snap-result .match {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.snap-result .say-again > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid #225847;
+  border-radius: 24px;
+  background: transparent;
+  color: #225847;
+  font-weight: 700;
+}
+.snap-result .heard-line {
+  font-size: 22px;
+}
+.snap-result .heard-line .missed {
+  color: #a93418;
+  text-decoration: underline;
+}
+.snap-result .practised {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.snap .cta,
+.snap .choice {
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

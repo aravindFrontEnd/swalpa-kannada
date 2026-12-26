@@ -16,7 +16,7 @@ export function presetAudio(word: string) {
     return undefined;
   const saved = (recordings as Record<string, string>)[speechText(word)];
   return typeof saved === "string" &&
-    /^\/lesson-voice\/[a-f0-9]+\.wav$/.test(saved)
+    /^\/lesson-voice\/[a-f0-9]+\.mp3$/.test(saved)
     ? saved
     : undefined;
 }

@@ -1,86 +1,115 @@
-# Swalpa · ಸ್ವಲ್ಪ | Spoken Kannada with Sarvam AI
+# Swalpa · ಸ್ವಲ್ಪ | Speak Kannada, powered by Sarvam AI
 
-**Sarvam Year-End Hackathon** · [Sarvam integrations](#how-swalpa-uses-sarvam-ai) · [Run locally](#run-locally) · [Four-day build log](#four-days-of-swalpa)
+**Sarvam Year-End Hackathon** · [Sarvam products](#sarvam-products-used) · [What you can do](#what-you-can-do) · [Run locally](#run-locally) · [Build log](#build-log)
 
-Practise a Bengaluru conversation before you need it. Speak in Tamil, English or Kannada, see how to say it in Kannada, and hear the other person respond. Try bargaining with an auto driver, asking a teammate for a code review, buying vegetables or catching a bus.
-
-> **One live Sarvam test** · The passenger had already asked Ravi for a free ride to the metro. Then they made a new offer.
->
-> **Passenger · Tamil** — அண்ணா, 120 ரூபீஸ்க்கு வரீங்களா?<br>
-> **Sarvam Translate · Kannada** — ಅಣ್ಣ, 120 ರೂಪಾಯಿಗಳಿಗೆ ಬರುತ್ತೀಯಾ?<br>
-> **Sarvam 105B** — Ravi countered with **₹140** and remembered the metro destination.
-
-The learner’s offer stayed **₹120**. The driver’s counteroffer was generated for that conversation. Try the same prompt with a different driver personality and compare the reply.
+*Swalpa* means “a little”. Practise a Bengaluru conversation before you need it: speak your own language, see and hear it in Kannada, and get a real reply from a 3D character.
 
 <p align="center">
-  <img src="docs/images/scenarios.png" width="30%" alt="Choose an auto ride, IT office, market or city bus conversation">
-  <img src="docs/images/ravi.png" width="30%" alt="Ravi greets the learner in Kannada with Tamil and English playback options">
-  <img src="docs/images/vegetables.png" width="30%" alt="Photo cards for Kannada vegetables with a progress tracker">
+  <img src="docs/images/home.png" width="49%" alt="Home screen with six cassette tapes, one for each place in Bengaluru">
+  <img src="docs/images/talk.jpg" width="49%" alt="Chat with Ravi the auto driver, with each line in Kannada, English letters and English">
 </p>
 
-## How Swalpa uses Sarvam AI
+## Sarvam products used
 
-| Sarvam product | What it does for the learner | Inspect the code |
+Every live AI feature in Swalpa runs on Sarvam.
+
+| Sarvam product | What it does in Swalpa | Code |
 | --- | --- | --- |
-| **Saaras v4** | Turns a voice recording into a transcript so the learner can see what was heard. | [Speech to text](server/app.ts#L187-L206) |
-| **Sarvam Prism** | Distinguishes a price question from a counteroffer, small talk or an unrelated request. | [Intent categories](server/arcade.ts#L49-L68) · [Decision API](server/app.ts#L110-L114) |
-| **Sarvam 105B** | Plays the character. Ravi can negotiate using the destination, current fare, personality and recent turns. | [Chat request](server/app.ts#L91-L100) · [Driver role](server/arcade.ts#L200-L217) |
-| **Sarvam Translate v1** | Translates the latest Tamil or English sentence into Kannada. Transliterate adds a Latin-script reading. | [Translation and pronunciation](server/arcadeTranslation.ts#L29-L62) |
-| **Bulbul v3** | Reads the character’s reply in Kannada, Tamil or English. Learners can replay a line at their own pace. | [Speech synthesis](server/app.ts#L165-L184) · [Character voices](src/arcade/characters.ts) |
+| **Saaras v4** · speech to text | Hears you in 11 languages. In verbatim mode, it checks each word when you repeat a Kannada line. | [server/app.ts](server/app.ts) · [heard.ts](src/arcade/heard.ts) |
+| **Sarvam 105B** · chat model | Puts your sentence into spoken Kannada, plays the character and suggests what to say next. | [server/arcade.ts](server/arcade.ts) · [arcadeTranslation.ts](server/arcadeTranslation.ts) |
+| **Sarvam Prism** · decisions | Scores whether the Kannada means the same as what you said. Also spots bad language and picks the character’s mood. | [server/arcade.ts](server/arcade.ts) |
+| **Bulbul v3** · text to speech | Gives each character their own voice, and starts speaking before the clip is finished. | [server/app.ts](server/app.ts) · [characters.ts](src/arcade/characters.ts) |
+| **Voice Cloning** | Plays your Kannada line in your own voice, with your consent. | [server/personal.ts](server/personal.ts) |
+| **Dictate** | Cleans up your spoken story in My day before it becomes Kannada lines. | [server/snap.ts](server/snap.ts) |
+| **Token Factory** · GLM 5.3 Flash | Names the thing in your photo for Snap & learn. | [server/snap.ts](server/snap.ts) |
+| **Translate v1 and Transliterate** | A second translation when the first scores low, and Kannada in English letters. | [arcadeTranslation.ts](server/arcadeTranslation.ts) |
 
-**Why separate translation from conversation?** In an early test, the Kannada translation repeated the previous request for a free ride. The character receives the [last 12 turns](src/arcade/ride.ts#L91-L100) and a summary. The translator receives just the latest message. Swalpa [checks explicit numbers](server/arcadeTranslation.ts#L5-L26) before displaying a translation. [See the ₹120 regression test](arcade.test.mjs#L172-L204).
+**One spoken turn** · You speak → **Saaras** writes it down → **Sarvam 105B** translates it and replies in character → **Prism** checks the meaning → **Bulbul** speaks the reply.
 
-**Optional personal voice** · With explicit consent, learners can [create a voice profile](server/personal.ts#L15-L44) and use **My Kannada** to [hear their translated sentence in their own cloned voice](server/personal.ts#L53-L85).
+More detail, with the API path for each: [docs/SARVAM.md](docs/SARVAM.md).
 
-## Four days of Swalpa
+## What you can do
 
-| Date · IST | Focus | Progress |
-| --- | --- | --- |
-| Day 1 · Dec 25 | [Meet the four characters](#day-1--meet-the-four-characters) | Local build passed · 40 tests passed |
-| Day 2 · Dec 26 | Follow a Tamil counteroffer through translation and negotiation | Planned |
-| Day 3 · Dec 27 | Explore photo quizzes, word recall and offline audio | Planned |
-| Day 4 · Dec 28 | Rehearse the demo and verify setup from a clean checkout | Planned |
+- **Start** · Pick one of six tapes. Tap a star to hear a word, learn five words with pictures, or play a quick finding game.
+- **Talk** · Speak or type to any of six characters. Tap **Say the line** to practise the Kannada aloud.
+- **Use your own language** · English, Hindi, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia or Kannada. The menus change too.
+- **Snap & learn** · Upload a photo and learn its Kannada name with two useful sentences.
+- **My day** · Talk about your day, say in Tamil, and learn to tell it in Kannada.
+- **Make the chat yours** · Change the colour and doodles. Hide the English or the pronunciation when you want a challenge.
+- **My voice** · Record 12 seconds and hear yourself speak Kannada.
 
-### Day 1 · Meet the four characters
+<p align="center">
+  <img src="docs/images/snap.jpg" width="49%" alt="A photo of brinjals with the Kannada word badanekaayi">
+  <img src="docs/images/my-day.jpg" width="49%" alt="A story told in Tamil turned into short Kannada lines">
+</p>
+<p align="center">
+  <img src="docs/images/colours.jpg" width="49%" alt="Choosing a chat colour and doodles">
+  <img src="docs/images/languages.jpg" width="49%" alt="The home screen in Hindi">
+</p>
 
-This first snapshot includes the working app. The four-day log follows what we demonstrate and test each day.
-
-| Open **Scenarios** | Try saying |
+| Talk to | Try saying |
 | --- | --- |
 | **Ravi** · Auto driver | “Can you take me to the metro station for ₹120?” |
 | **Nisha** · Teammate | “Could you review my code after lunch?” |
 | **Lakshmi** · Vegetable seller | “How much for half a kilo of tomatoes?” |
 | **Prakash** · Bus conductor | “Two tickets to Majestic, please.” |
-
-Select **Talk to Ravi**, choose a driver personality and tap **Speak your reply** or **Type instead**. Try changing the offer while keeping the destination. Fares are fictional. Guided practice is available separately.
+| **Kavya** · School teacher | “What is today’s homework?” |
+| **Dr. Arun** · Doctor | “I have had a fever since yesterday.” |
 
 ## Run locally
 
-Use Node.js 24 and npm. From the project root, install dependencies and create a server configuration if you don’t have one.
+Use Node.js 24 and npm.
 
 ```sh
 npm ci
 cp -n server/.env.example server/.env
 ```
 
-For live conversations, set `SARVAM_API_KEY` in `server/.env`, keep `AI_ENABLED=true` and run the following command.
+Set `SARVAM_API_KEY` in `server/.env`, keep `AI_ENABLED=true`, then:
 
 ```sh
-npm run dev:voice -- --host 127.0.0.1 --port 5174 --strictPort
+npm run dev:voice -- --host 127.0.0.1 --port 5195 --strictPort
 ```
 
-Open [Swalpa locally](http://127.0.0.1:5174/). Restart the server after changing the key. Keep it out of client settings and Git. The local API listens on port 8787. Live requests may incur charges. Recordings sent for recognition go to Sarvam.
+Open [Swalpa locally](http://127.0.0.1:5195/) in Chrome. Restart the server after changing the key, and keep it out of Git. Live requests use Sarvam credits, and recordings are sent to Sarvam for recognition.
 
-**Without a key**, run `npm run dev`, open the URL Vite prints and try **Learn → Picture lessons**. For an offline build run `npm run build` followed by `npm run preview`. Load it once while connected so the service worker can cache the lessons. A static deployment alone cannot run the live voice backend.
+Without a key, use the illustration game, greeting playback and bundled warm-ups. The live chats need the server.
 
 ## Check the build
 
 ```sh
-node --test *.test.mjs server/server.test.mjs
+npm test
 npm run build
+node tapes.browser.mjs  # run the app on port 5195 first
 npm run test:arcade
+npm run test:3d
+npm run test:chats
 ```
 
-The browser checks use local Google Chrome and simulated provider responses. They do not verify live model accuracy. See [the demo guide](ARCADE-DEMO.md) and [lesson preparation and voice setup](START-HERE.md).
+The browser checks use Google Chrome and simulated Sarvam replies, so they do not measure live accuracy. More in [START-HERE.md](START-HERE.md).
 
-Lesson text and generated illustrations are drafts for review with Kannada speakers. Progress is stored in the current browser. Tracing measures shape coverage and does not grade stroke order or pronunciation.
+Kannada text should be reviewed by a native speaker before a wider release. Characters, prices and school or clinic details are fictional.
+
+## Build log
+
+| Day | Focus | Status |
+| --- | --- | --- |
+| **Day 1** · Dec 25 | Four characters, live Kannada conversations and photo lessons | Done |
+| **Day 2** · Dec 26 | New cassette home, 3D characters, 11 languages, Snap & learn, My day and more Sarvam products | Done |
+| **Days 3–5** · Dec 27–29 | Leaderboard, progress saved in a database, and a mobile-friendly app | Planned |
+
+### Day 2 · What changed
+
+- A new home screen with six cassette tapes and 18 picture challenges.
+- 3D characters, plus two new people to talk to: Kavya the teacher and Dr. Arun.
+- Speak in 11 languages, up from three.
+- Two more Sarvam products, Dictate and Token Factory, and Bulbul now streams for faster replies.
+- A meaning score on each translation, and a word-by-word check when you say a line.
+- Chat colours, doodles, and buttons to hide text.
+- The old lesson screens and their media are gone, so the project is much smaller.
+
+### Days 3–5 · What’s next
+
+- **Leaderboard** · See how your stars and practice compare with other learners.
+- **Progress in a database** · Today it stays in one browser. Next, it follows you across devices.
+- **Mobile friendly** · Polish every screen for phones, where most people will practise.

@@ -1,3 +1,5 @@
+import { passages } from "../src/voicePassages.ts";
+import { kannadaSpeech } from "../src/kannadaSpeech.ts";
 import { randomUUID } from "node:crypto";
 import { ApiError, text } from "./schemas.ts";
 export type VoiceLinks = {
@@ -15,7 +17,7 @@ export function personalRoutes(
     if (path === "/api/personal/create") {
       if (input.consent !== true)
         throw new ApiError(400, "Confirm permission to save your own voice.");
-      if (!["ta-IN", "en-IN", "kn-IN"].includes(String(input.language)))
+      if (typeof input.language !== "string" || !Object.hasOwn(passages, input.language))
         throw new ApiError(400, "Choose your recording language.");
       const wav = Buffer.from(text(input.audio, 660000), "base64");
       if (
@@ -64,7 +66,7 @@ export function personalRoutes(
     if (already) return already;
     const form = new FormData();
     form.set("voice_id", id);
-    form.set("text", value);
+    form.set("text", kannadaSpeech(value));
     form.set("language_code", "kn-IN");
     form.set("output_audio_codec", "wav");
     const job = send("/voices/clone", form)

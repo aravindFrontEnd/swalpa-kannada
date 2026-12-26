@@ -1,0 +1,117 @@
+@media (any-pointer: fine) {
+  html.playful,
+  html.playful body,
+  html.playful dialog {
+    cursor:
+      url("/cursors/arrow.svg") 5 5,
+      auto;
+  }
+  html.playful
+    :is(
+      button:enabled,
+      select:enabled,
+      a[href],
+      summary,
+      .snap-file,
+      input[type="checkbox"],
+      input[type="radio"]
+    ) {
+    cursor:
+      url("/cursors/glove.svg") 15 4,
+      pointer;
+  }
+  html.playful
+    :is(
+      textarea,
+      input:not([type="checkbox"], [type="radio"], [type="file"]),
+      [contenteditable="true"]
+    ) {
+    cursor: text;
+  }
+}
+.nav-settings {
+  margin-bottom: 22px;
+  padding: 6px 16px;
+  border-radius: 18px;
+  background: #fffaf1;
+  border: 1px solid #e7d8bb;
+}
+.nav-settings > div,
+.nav-settings strong,
+.pointer-choice,
+.pointer-choice button,
+.tap-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-settings > div {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 10px 0;
+}
+.nav-settings > div + div {
+  border-top: 1px solid #ebdec6;
+}
+.nav-settings strong {
+  font-size: 16px;
+  text-align: left;
+}
+.pointer-choice {
+  border-radius: 16px;
+  background: #f0e6d4;
+  padding: 3px;
+  gap: 2px;
+}
+.nav-settings button {
+  min-height: 42px;
+  font-size: 15px;
+  padding: 0 12px;
+  border-radius: 13px;
+}
+.pointer-choice img {
+  width: 23px;
+  height: 23px;
+}
+.pointer-choice button[aria-pressed="true"] {
+  background: #174f4c;
+  color: #fff9ed;
+}
+.tap-switch span {
+  display: flex;
+  background: #776d64;
+  border-radius: 16px;
+  width: 44px;
+  padding: 4px;
+}
+.tap-switch span:after {
+  content: "";
+  background: white;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+.tap-switch[aria-checked="true"] span {
+  background: #16705c;
+  justify-content: flex-end;
+}
+.nav-settings small {
+  display: block;
+  margin-bottom: 8px;
+}
+@media (max-width: 500px) {
+  .nav-settings {
+    padding: 4px 10px;
+  }
+  .nav-settings strong,
+  .nav-settings button {
+    font-size: 14px;
+  }
+  .nav-settings button {
+    padding: 0 7px;
+    gap: 4px;
+  }
+  .nav-settings strong svg {
+    display: none;
+  }
+}

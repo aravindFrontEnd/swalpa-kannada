@@ -6,7 +6,7 @@ import { presetAudio } from "./src/lessonAudio.ts";
 const browser = await chromium.launch({ channel: "chrome" });
 const fixture =
   "data:audio/wav;base64," +
-  readFileSync("public" + presetAudio("ಕಾಫಿ")).toString("base64");
+  readFileSync("public" + presetAudio("ಕಾಫಿ").replace(/mp3$/, "wav")).toString("base64");
 try {
   const page = await browser.newPage({ serviceWorkers: "block" });
   const calls = [];
@@ -23,10 +23,10 @@ try {
   await page.goto("http://127.0.0.1:5174");
   async function speak(inputs) {
     return page.evaluate(async (items) => {
-      const { SarvamAIProvider } = await import("/src/ai/SarvamAIProvider.ts");
+      const { sarvam } = await import("/src/ai/sarvam.ts");
       return Promise.all(
         items.map(async ([text, lang]) => {
-          const result = await new SarvamAIProvider().textToSpeech.synthesize(
+          const result = await sarvam.speak(
             text,
             lang,
           );
@@ -47,7 +47,7 @@ try {
   await speak([other]);
   assert.equal(calls.length, 4);
   await page.reload();
-  await page.evaluate(() => import("/src/ai/SarvamAIProvider.ts"));
+  await page.evaluate(() => import("/src/ai/sarvam.ts"));
   await page.context().setOffline(true);
   assert.deepEqual(await speak([first, other]), ["local", "local"]);
   assert.equal(calls.length, 4);

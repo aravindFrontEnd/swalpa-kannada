@@ -89,16 +89,21 @@ export const lines =
 ನಮಸ್ಕಾರ, ಬನ್ನಿ|Namaskaara, banni|Hello, welcome!|வணக்கம், வாருங்கள்!|नमस्ते, आइए!|നമസ്കാരം, വരൂ!
 ಇಗೋ ನಿಮ್ಮ ಕಾಫಿ|Igo nimma kaafi|Here’s your coffee.|இதோ உங்கள் காபி.|ये रही आपकी कॉफ़ी।|ഇതാ നിങ്ങളുടെ കാപ്പി.
 ಧನ್ಯವಾದಗಳು|Dhanyavaadagalu|Thank you!|நன்றி!|धन्यवाद!|നന്ദി!`);
-export const alphabet =
-  rows(`ಅ ಆ ಇ ಈ ಉ ಊ ಋ ಎ ಏ ಐ ಒ ಓ ಔ ಅಂ ಅಃ|a aa i ee u oo ru e ē ai o ō au am aha
-ಕ ಖ ಗ ಘ ಙ ಚ ಛ ಜ ಝ ಞ ಟ ಠ ಡ ಢ ಣ ತ ಥ ದ ಧ ನ ಪ ಫ ಬ ಭ ಮ ಯ ರ ಲ ವ ಶ ಷ ಸ ಹ ಳ|ka kha ga gha ṅa cha chha ja jha ña ṭa ṭha ḍa ḍha ṇa ta tha da dha na pa pha ba bha ma ya ra la va sha ṣa sa ha ḷa
-ಕ ಕಾ ಕಿ ಕೀ ಕು ಕೂ ಕೃ ಕೆ ಕೇ ಕೈ ಕೊ ಕೋ ಕೌ ಕಂ ಕಃ ಕ್ಷ ಜ್ಞ|ka kaa ki kee ku koo kru ke kē kai ko kō kau kam kaha ksha jña`).map(
-    ([a, b]) => a.split(" ").map((x, i) => [x, b.split(" ")[i]]),
-  );
-export const scenes = [
-  [7, 8, 9, 10, 11],
-  [12, 4, 13, 14, 15],
-  [16, 17, 18, 19, 20],
-  [], // Retired scenario. Keep existing lesson IDs stable.
-  [25, 26, 27, 28, 29],
-];
+/** Short sentences for the warm-up lessons, beyond the ones above. */
+export const lessonLines =
+  rows(`ಎಡಕ್ಕೆ ಹೋಗಿ|Edakke hogi|Please go left.|இடது பக்கம் போங்கள்.|बाएँ जाइए।|ഇടത്തോട്ട് പോകൂ.
+ಬಲಕ್ಕೆ ಹೋಗಿ|Balakke hogi|Please go right.|வலது பக்கம் போங்கள்.|दाएँ जाइए।|വലത്തോട്ട് പോകൂ.
+ಎಷ್ಟು ಆಗುತ್ತೆ?|Eshtu aagutte?|How much will it be?|எவ்வளவு ஆகும்?|कितना लगेगा?|എത്രയാകും?
+ಈರುಳ್ಳಿ ಕೊಡಿ|Eerulli kodi|Please give me onions.|வெங்காயம் கொடுங்கள்.|प्याज़ दीजिए।|ഉള്ളി തരൂ.
+ಚೀಲ ಬೇಡ|Cheela beda|I don’t want a bag.|பை வேண்டாம்.|थैला नहीं चाहिए।|സഞ്ചി വേണ്ട.
+ತರಕಾರಿ ಬೇಕು|Tarakari beku|I want vegetables.|காய்கறி வேண்டும்.|सब्ज़ी चाहिए।|പച്ചക്കറി വേണം.
+ಬಸ್ ಎಲ್ಲಿ?|Bas elli?|Where is the bus?|பேருந்து எங்கே?|बस कहाँ है?|ബസ് എവിടെ?
+ಒಂದು ಟಿಕೆಟ್ ಕೊಡಿ|Ondu tiket kodi|One ticket, please.|ஒரு டிக்கெட் கொடுங்கள்.|एक टिकट दीजिए।|ഒരു ടിക്കറ്റ് തരൂ.
+ಟಿಕೆಟ್ ಎಷ್ಟು?|Tiket eshtu?|How much is the ticket?|டிக்கெட் எவ்வளவு?|टिकट कितने का है?|ടിക്കറ്റിന് എത്ര?
+ಪುಸ್ತಕ ಕೊಡಿ|Pustaka kodi|Please give me the book.|புத்தகம் கொடுங்கள்.|किताब दीजिए।|പുസ്തകം തരൂ.
+ನನಗೆ ಪೆನ್ಸಿಲ್ ಬೇಕು|Nanage pensil beku|I want a pencil.|எனக்கு பென்சில் வேண்டும்.|मुझे पेंसिल चाहिए।|എനിക്ക് പെൻസിൽ വേണം.
+ಚೀಲ ಎಲ್ಲಿ?|Cheela elli?|Where is the bag?|பை எங்கே?|थैला कहाँ है?|സഞ്ചി എവിടെ?
+ಕ್ಷಮಿಸಿ, ಗೊತ್ತಿಲ್ಲ|Kshamisi, gottilla|Sorry, I don’t know.|மன்னிக்கவும், தெரியாது.|माफ़ कीजिए, पता नहीं।|ക്ഷമിക്കൂ, അറിയില്ല.
+ಇಲ್ಲಿ ನೋವಿದೆ|Illi novide|It hurts here.|இங்கே வலிக்கிறது.|यहाँ दर्द है।|ഇവിടെ വേദനയുണ്ട്.
+ನಿನ್ನೆಯಿಂದ ಜ್ವರ ಇದೆ|Ninneyinda jwara ide|I’ve had a fever since yesterday.|நேற்றிலிருந்து காய்ச்சல் இருக்கிறது.|कल से बुख़ार है।|ഇന്നലെ മുതൽ പനിയുണ്ട്.
+ನಿಧಾನವಾಗಿ ಹೇಳಿ|Nidhaanavaagi heli|Please say it slowly.|மெதுவாகச் சொல்லுங்கள்.|धीरे से कहिए।|പതുക്കെ പറയൂ.`);

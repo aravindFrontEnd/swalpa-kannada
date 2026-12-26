@@ -1,47 +1,23 @@
-import { alphabet, words, lines } from "./content.ts";
-import { topics } from "./topics.ts";
-import { pictures } from "./pictures.ts";
+import { words, lines, lessonLines } from "./content.ts";
+import cards from "./cards.json" with { type: "json" };
 
-export const consonants = alphabet[1];
-const signs = [
-  "",
-  "ಾ",
-  "ಿ",
-  "ೀ",
-  "ು",
-  "ೂ",
-  "ೃ",
-  "ೆ",
-  "ೇ",
-  "ೈ",
-  "ೊ",
-  "ೋ",
-  "ೌ",
-  "ಂ",
-  "ಃ",
-];
-export const families = consonants.map(([letter, roman]) =>
-  signs.map((sign, i) => [
-    letter + sign,
-    roman.slice(0, -1) + alphabet[0][i][1],
-  ]),
-);
-export const joins = consonants.map(([a, roman]) =>
-  consonants.map(([b, sound]) => [a + "್" + b, roman.slice(0, -1) + sound]),
-);
-export const digits = Array.from("೦೧೨೩೪೫೬೭೮೯").map((n, i) => [n, String(i)]);
-export const extraLetters = [...families.flat(), ...joins.flat(), ...digits];
+/** Warm-up words with a photo, and the photo for each word that has one. */
+export const pictures: Record<string, string> = cards.pictures;
 const from = (source: string[][], ...ids: number[]) =>
   ids.map((i) => source[i]);
-const category = (i: number) => topics[i].cards.map((c) => c.row);
 const unique = (rows: string[][]) => [
   ...new Map(rows.map((r) => [r[0], r])).values(),
 ];
+const known = [...words, ...cards.words];
+const named = (...names: string[]) =>
+  names.map((name) => known.find((row) => row[2] === name)!);
+const vegetables = known.filter((row) =>
+  pictures[row[0]]?.startsWith("/photos/veg-"),
+);
 // Keep original conversation IDs stable so existing notebooks still work.
 export const scenarios = [
   {
     id: 0,
-    art: "/gallery/36.webp",
     goal: "Ask for the meter|மீட்டர் போடச் சொல்லுங்கள்|मीटर से चलने को कहें|മീറ്റർ ഇടാൻ പറയൂ",
     rows: unique([
       ...from(words, 23, 24, 25, 26, 38, 39, 40, 41, 45),
@@ -50,7 +26,6 @@ export const scenarios = [
   },
   {
     id: 1,
-    art: "",
     goal: "Ask for a code review|குறியீட்டைச் சரிபார்க்கச் சொல்லுங்கள்|कोड की समीक्षा कराएँ|കോഡ് പരിശോധിക്കാൻ പറയൂ",
     rows: unique([
       ...from(words, 1, 17, 28, 29, 44, 45, 50),
@@ -59,31 +34,46 @@ export const scenarios = [
   },
   {
     id: 2,
-    art: "/gallery/12.webp",
     goal: "Buy vegetables|காய்கறிகள் வாங்குங்கள்|सब्ज़ियाँ खरीदें|പച്ചക്കറി വാങ്ങൂ",
     rows: unique([
-      ...category(1),
+      ...vegetables,
       ...from(words, 7, 26, 33, 36, 37),
       ...from(lines, 16, 17, 18, 19, 20),
     ]),
   },
   {
     id: 4,
-    art: "/gallery/37.webp",
     goal: "Buy a ticket to Majestic|மெஜஸ்டிக்கிற்கு டிக்கெட் வாங்குங்கள்|मैजेस्टिक का टिकट लें|മജസ്റ്റിക്കിലേക്ക് ടിക്കറ്റ് വാങ്ങൂ",
     rows: unique([
       ...from(words, 4, 7, 25, 26, 41, 42, 43),
       ...from(lines, 5, 25, 26, 27, 28, 29),
     ]),
   },
+  {
+    id: 5,
+    goal: "Talk about class and homework|வகுப்பு, வீட்டுப்பாடம் பற்றிப் பேசுங்கள்|कक्षा और होमवर्क पर बात करें|ക്ലാസും ഹോംവർക്കും സംസാരിക്കൂ",
+    rows: unique([
+      ...named("Bag", "Pencil", "Chair", "Book", "Clock"),
+      ...named("Read", "Write", "Sit down"),
+      ...from(words, 1, 28, 29, 44, 45, 50, 52),
+    ]),
+  },
+  {
+    id: 6,
+    goal: "Explain what hurts|எங்கே வலிக்கிறது என்று சொல்லுங்கள்|बताएँ कहाँ दर्द है|എവിടെയാണ് വേദന എന്ന് പറയൂ",
+    rows: unique([
+      ...from(words, 3, 10, 11, 22, 23, 28, 29, 30, 44, 53),
+      ...from(lines, 4, 6, 13),
+      ...named("Lie down to sleep", "Sit down"),
+    ]),
+  },
 ];
 export const reviewId = -1;
 export const vocabulary = unique([
-  ...alphabet.flat(),
   ...words,
   ...lines,
-  ...Object.values(pictures).map((p) => p.word),
-  ...topics.flatMap((t) => t.cards.map((c) => c.row)),
+  ...cards.words,
+  ...lessonLines,
 ]);
 export type Skill =
   | "recognition"
@@ -97,7 +87,6 @@ export type Skill =
 type Mode = "recognition" | "reading" | "listening" | "recall";
 type Rewards = Partial<Record<Mode, { trials: number; hits: number }>>;
 export type Entry = {
-  picture?: { attempts: number; correct: boolean; last: number };
   lastMode?: Mode;
   right: number;
   wrong: number;
@@ -145,7 +134,6 @@ export function assess(
       ? now + interval * 86400000
       : old.due;
   return {
-    ...(prev?.picture ? { picture: prev.picture } : {}),
     right: old.right + Number(ok),
     wrong: old.wrong + Number(!ok),
     last: now,
@@ -192,42 +180,58 @@ export function suggest(
   if (random() < 0.15) return modes[Math.floor(random() * modes.length)];
   return modes.sort((a, b) => value(b) - value(a))[0];
 }
-const policyKey = (word: string) =>
-  "swalpa-practice-" +
-  (alphabet.flat().some((r) => r[0] === word) ? "letters" : "words");
-export function rewards(word: string): Rewards {
+const policyKey = "swalpa-practice-words";
+export function rewards(): Rewards {
   try {
-    return JSON.parse(localStorage.getItem(policyKey(word)) || "{}");
+    return JSON.parse(localStorage.getItem(policyKey) || "{}");
   } catch {
     return {};
   }
 }
-export function record(
-  word: string,
-  skill: Skill,
-  ok: boolean,
-  picture = false,
-) {
+export function record(word: string, skill: Skill, ok: boolean) {
   const b = book(),
     now = Date.now(),
-    stats = rewards(word),
+    stats = rewards(),
     updated = outcome(stats, b[word], skill, ok, now);
   b[word] = assess(b[word], skill, ok, now);
-  if (picture)
-    b[word].picture = {
-      attempts: (b[word].picture?.attempts ?? 0) + 1,
-      correct: ok,
-      last: now,
-    };
   if (skill !== "conversation" && skill !== "writing") b[word].lastMode = skill;
   try {
     if (updated !== stats)
-      localStorage.setItem(policyKey(word), JSON.stringify(updated));
+      localStorage.setItem(policyKey, JSON.stringify(updated));
     localStorage.setItem(bookKey, JSON.stringify(b));
   } catch {
     window.dispatchEvent(new Event("lesson-storage"));
   }
 }
+// Sentences saved from live chats. The meaning is what the learner said,
+// so it fills every language column.
+export const phraseKey = "swalpa-phrases-1";
+export function savedPhrases(): string[][] {
+  try {
+    const rows = JSON.parse(localStorage.getItem(phraseKey) || "[]");
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+}
+export function sendToReview(phrases: [string, string, string][]) {
+  const known = new Set(vocabulary.map((row) => row[0]));
+  const rows = phrases
+    .filter(([kannada]) => !known.has(kannada))
+    .map(([kannada, roman, said]) => [kannada, roman, said, said, said, said]);
+  try {
+    localStorage.setItem(
+      phraseKey,
+      JSON.stringify(unique([...savedPhrases(), ...rows]).slice(-60)),
+    );
+  } catch {
+    window.dispatchEvent(new Event("lesson-storage"));
+    return false;
+  }
+  for (const [kannada] of phrases) record(kannada, "conversation", false);
+  return true;
+}
+export const reviewRows = () => unique([...vocabulary, ...savedPhrases()]);
 export function dueFirst(rows: string[][], b = book(), now = Date.now()) {
   const weight = (s: string) =>
     !b[s] ? 1 : b[s].interval === 0 ? -1 : b[s].due <= now ? 0 : 2;

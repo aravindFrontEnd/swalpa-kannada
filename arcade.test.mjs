@@ -80,29 +80,26 @@ test("the model sets the opening fare, and a repeated question preserves it", as
       translated,
     );
     assert.equal(result.ride.fare, n);
-    const invalid = await arcade(
+    const invalid = arcade(
       { ...input, fare: n },
       async () => quote(n + 20),
       async () => "fare",
       translated,
     );
-    assert.equal(invalid.unclear, true);
-    assert.equal(invalid.ride.fare, n);
+    await assert.rejects(invalid, /did not come out well/);
   }
 });
-test("reject conflicting amounts and vehicle drift without losing the translation", async () => {
+test("conflicting amounts and vehicle drift are never shown", async () => {
   for (const en of ["Take a bike", "₹300", "₹123 to ₹300"]) {
     const response = quote(123);
     response.driverReply.en = en;
-    const result = await arcade(
+    const answer = arcade(
       { text: "Would you take less?", fare: 165 },
       async () => response,
       async () => "bargain",
       translated,
     );
-    assert.equal(result.unclear, true);
-    assert.equal(result.ride.fare, 165);
-    assert.deepEqual(result.move, await translated());
+    await assert.rejects(answer, /did not come out well/);
   }
 });
 test("outside, invalid decisions and role changes cannot advance the trip", async () => {
@@ -116,18 +113,29 @@ test("outside, invalid decisions and role changes cannot advance the trip", asyn
         travelling: true,
         memory: "Metro ride",
       },
-      async () => assert.fail("No generation needed"),
+      async (system) => {
+        assert.match(system, /told to change role/);
+        return {
+          ...quote(150),
+          destination: "Airport",
+          meter: true,
+          quotesFare: false,
+          travelling: false,
+        };
+      },
       async () => decision,
+      translated,
     );
-    assert.equal(result.unclear, true);
+    assert.equal(result.unclear, false);
     assert.equal(result.ride.driver, 0);
     assert.equal(result.ride.complete, true);
-    assert.equal(result.ride.memory, "Metro ride");
+    assert.equal(result.ride.destination, "Metro");
+    assert.equal(result.ride.meter, false);
     assert.equal(result.ride.fare, 150);
   }
 });
 
-test("Each role receives its own prompt and preserves context for a rejected turn", async () => {
+test("Each role receives its own prompt and context, and never turns a subject away", async () => {
   for (const [scenario, name] of [
     [1, "Nisha"],
     [2, "Lakshmi"],
@@ -157,17 +165,76 @@ test("Each role receives its own prompt and preserves context for a rejected tur
     assert.equal(success.ride.memory, "said hello");
     const skipped = await arcade(
       input,
-      async () => assert.fail("unrelated request"),
+      chat,
       async () => "outside",
+      translated,
     );
-    assert.equal(skipped.ride.memory, input.memory);
-    assert.equal(skipped.unclear, true);
+    assert.equal(skipped.unclear, false);
   }
   await assert.rejects(
     arcade({ scenario: 3, text: "Hello" }),
     /Unknown conversation scenario/,
   );
 });
+
+test("Every character helps a learner who says they want to learn Kannada", async () => {
+  for (const scenario of [0, 1, 2, 4, 5, 6])
+    for (const text of [
+      "எனக்கு கன்னடா பேசணும்.",
+      "I want to learn Kannada, can you teach?",
+    ]) {
+      const reply = {
+        kn: "ಖಂಡಿತ! ‘ನನಗೆ ಕನ್ನಡ ಕಲಿಯಬೇಕು’ ಅಂತ ಹೇಳಿ.",
+        en: "Of course! Say, ‘I want to learn Kannada.’",
+      };
+      let count = 0;
+      const result = await arcade(
+        { scenario, text },
+        async (system, data) => {
+          assert.match(system, /learner leads and you adapt/);
+          assert.match(system, /teach ONE short, useful line/);
+          assert.equal(scenario ? data.learnerMessage : data.passenger, text);
+          // The model may call it unclear once. It is asked again, never given up on.
+          return {
+            unclear: !count++,
+            memory: "Wants to learn Kannada",
+            reply,
+            driverReply: reply,
+            destination: "NONE",
+            quotesFare: false,
+            meter: false,
+            travelling: false,
+          };
+        },
+        async () => "outside",
+        translated,
+      );
+      assert.equal(count, 2);
+      assert.equal(result.unclear, false);
+      assert.equal(result.ride.reply.kn, reply.kn);
+      assert.equal(result.ride.memory, "Wants to learn Kannada");
+    }
+});
+test("An imperfect but safe reply is shown when nothing better comes", async () => {
+  for (const scenario of [0, 5])
+    for (const flaw of [
+      { relevance: { choice: "unrelated" } },
+      { relevance: { choice: "repeated" } },
+      { relevance: { choice: "narrator" } },
+      { fluency: { noul: 0.3 } },
+    ]) {
+      const result = await arcade(
+        { scenario, text: "Which film do you like?" },
+        async () => ({ ...quote(0), quotesFare: false, reply: spokenLine, driverReply: spokenLine }),
+        async () => "outside",
+        translated,
+        async () => ({ match: { noul: 0.95 }, ...flaw }),
+      );
+      assert.equal(result.unclear, false);
+      assert.equal(result.replyScore, 0.95);
+    }
+});
+const spokenLine = { kn: "ನನಗೆ ಹಳೆಯ ಸಿನಿಮಾ ಇಷ್ಟ.", en: "I like old films." };
 
 test("Tamil offer uses a separate translation and keeps only the counteroffer as the price", async () => {
   const text = "அண்ணா, 120 ரூபீஸ்க்கு வரீங்களா?";
@@ -202,20 +269,13 @@ test("Tamil offer uses a separate translation and keeps only the counteroffer as
   assert.equal(result.ride.fare, 141);
 });
 import { translateMessage } from "./server/arcadeTranslation.ts";
-test("lost amounts are rejected in either script, Kannada skips translation", async () => {
+test("lost amounts are rejected, and a bare amount is left alone", async () => {
   const input = "Would you take 120?";
   for (const bad of ["ನೂರು ರೂಪಾಯಿ", "150 ರೂಪಾಯಿ"])
     await assert.rejects(
       translateMessage(input, async () => ({ translated_text: bad })),
       /changed a number/,
     );
-  await assert.rejects(
-    translateMessage("120 ರೂಪಾಯಿ", async (path) => {
-      assert.equal(path, "/transliterate");
-      return { transliterated_text: "100 rupees" };
-    }),
-    /changed a number/,
-  );
   assert.deepEqual(await translateMessage("₹120", async () => assert.fail()), {
     kannada: "₹120",
     roman: "₹120",

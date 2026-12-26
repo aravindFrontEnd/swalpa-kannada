@@ -70,7 +70,7 @@ try {
         });
       }
       if (path === "/api/speech/synthesize")
-        return route.fulfill({ json: { audioUrl: 'data:audio/wav;base64,' + readFileSync('public'+presetAudio('ಕಾಫಿ')).toString('base64') } });
+        return route.fulfill({ json: { audioUrl: 'data:audio/wav;base64,' + readFileSync('public' + presetAudio('ಕಾಫಿ').replace(/mp3$/, 'wav')).toString('base64') } });
       return route.abort();
     });
     await page.goto(app.resolvedUrls.local[0]);
@@ -78,15 +78,15 @@ try {
       page
         .getByRole("button", { name, exact: typeof name === "string" })
         .click();
-    await click("Scenarios");
+    if (page.viewportSize().width <= 820) await page.getByRole("button", {name:"All tapes",exact:true}).click();
     await click("Talk to Ravi");
-    const style=page.getByRole("combobox",{name:"Driver"});
+    await click("Chat options");
+    const style=page.getByRole("combobox",{name:"Tone"});
     await style.selectOption("Rude");
     await page.getByText("Where to? Make it quick.").waitFor();
     await style.selectOption("Cunning");
     await page.getByText("Where to? Let’s talk price.").waitFor();
     const quick = async (name) => {
-      await click("Quick replies");
       await click(name);
     };
     if (width === 1366) {
@@ -102,30 +102,31 @@ try {
         .getByText(/Majestic/)
         .waitFor();
       await page.getByText("Original", { exact: true }).first().waitFor();
-      await page.waitForFunction(() => document.querySelector(".wave"));
-      await click("Original");
+      await page.waitForFunction(() => document.querySelector('.wave, .stage[data-talking="true"]'));
+      await page.getByRole("button",{name:/Original$/}).click();
     } else {
       await page.getByText(/Live Sarvam unavailable/).waitFor();
       assert.equal(await page.locator(".moves button").count(), 0);
       connected = true;
       await click("Reconnect");
-      await click("Type instead");
+      
       await page.locator(".arcade textarea").fill("அண்ணா, மெஜஸ்டிக் போகணும்");
       await click("Send");
-      await page.waitForFunction(() => document.querySelector(".wave"));
+      await page.waitForFunction(() => document.querySelector('.wave, .stage[data-talking="true"]'));
     }
     const type = async (value) => {
-      await click("Type instead");
+      
       await page.locator(".arcade textarea").fill(value);
       await click("Send");
-      await page.getByRole("button", { name: "Type instead" }).waitFor();
+      await page.getByRole("button", { name: "Speak your reply" }).waitFor();
     };
     assert.equal(requests[0].style,"Cunning");
     await type("???");
     await page.getByText(/Sorry, that wasn/).waitFor();
     await page.reload();
-    await click("Scenarios");
+    if (page.viewportSize().width <= 820) await page.getByRole("button", {name:"All tapes",exact:true}).click();
     await click("Talk to Ravi");
+    await click("Chat options");
     assert.equal(await style.inputValue(),"Cunning");
     assert.equal(await page.locator(".my-chat").count(), 2);
     assert.equal(await page.getByText("Original", { exact: true }).count(), 0);
@@ -134,13 +135,14 @@ try {
     assert.equal(requests[2].memory, "Meena at Majestic");
     assert.equal(requests[2].history[0].passenger, "அண்ணா, மெஜஸ்டிக் போகணும்");
     await quick("Call another auto");
-    await page.getByText("Chat with Manju").waitFor();
+    await page.locator(".chat-bar").getByText("Manju").waitFor();
     assert.equal(requests[3].history.length, 2);
     assert(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    await click("Chat options");
     await click("New chat");
     await type("Hello");
     assert.equal(requests.at(-1).memory, "");

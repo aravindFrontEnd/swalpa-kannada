@@ -86,425 +86,657 @@
     transform: translateX(750px);
   }
 }
-.shell:has(.arcade) {
-  padding-bottom: 18px;
+/* The character on one side, the whole conversation on the other. */
+.arcade {
+  --screen: 100dvh;
+  --top: 0px;
+  position: fixed;
+  inset: var(--top) 0 auto;
+  height: var(--screen);
+  z-index: 20;
+  display: grid;
+  grid-template:
+    "scene head" auto
+    "scene chat" minmax(0, 1fr) / minmax(0, 1fr) clamp(420px, 40vw, 640px);
+  background: #fbf6ee;
+  color: #20274c;
+  font-size: 17px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
-.shell:has(.arcade) > header {
-  height: 70px;
+body:has(.arcade) {
+  overflow: hidden;
 }
 main:has(.arcade) > .bar {
-  margin: 0 0 12px;
+  position: fixed;
+  z-index: 22;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+  margin: 0;
 }
+/* Still read out by screen readers. */
 main:has(.arcade) > .bar h2 {
-  font-size: 24px;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-.ride-intro,
-.chat-bar,
+.arcade button {
+  min-height: 44px;
+  display: inline-flex;
+  gap: 7px;
+  justify-content: center;
+  align-items: center;
+  font-size: 16px;
+}
+.arcade button:disabled {
+  opacity: 0.6;
+}
+.trip {
+  grid-area: scene;
+  min-height: 0;
+  overflow: hidden;
+}
+.stage {
+  height: 100%;
+  overflow: hidden;
+  background: #cfc4ec;
+}
+.stage canvas {
+  display: block;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.stage canvas:active {
+  cursor: grabbing;
+}
+.trip > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.chat-head {
+  grid-area: head;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 12px 18px;
+  background: #fff;
+  border-bottom: 1px solid #e6ddcd;
+}
+.chat-bar {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+}
+.chat-bar strong {
+  display: block;
+  font: 800 23px/1.1 var(--fat);
+}
+.chat-bar span {
+  font-weight: 700;
+  color: #5b5f7d;
+}
+.scene-buttons,
+.scene-options {
+  display: flex;
+  gap: 8px;
+}
+.scene-buttons button,
+.scene-options label {
+  background: #f1ecfd;
+  border-radius: 14px;
+  min-height: 44px;
+  padding: 0 12px;
+}
+.option-toggle[aria-expanded="true"] {
+  background: #57318e;
+  color: #fff;
+}
+.scene-options {
+  width: 100%;
+}
+.scene-options label {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: #4b4f6d;
+  white-space: nowrap;
+}
+.scene-options select {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  color: #57318e;
+  height: 42px;
+}
+.scene-options select:focus-visible {
+  outline: 3px solid #8150cf;
+  border-radius: 8px;
+}
+.chat-panel {
+  grid-area: chat;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.arcade .chat-size,
+.arcade .option-toggle {
+  display: none;
+}
+.chat-stream {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px 18px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: #b9a9e4 transparent;
+}
+.chat-stream:focus-visible {
+  outline: 3px solid #8150cf;
+  outline-offset: -4px;
+}
+.arcade .latest {
+  position: sticky;
+  bottom: 0;
+  left: 100%;
+  display: flex;
+  min-height: 40px;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: #57318e;
+  color: #fff;
+  font-size: 15px;
+  box-shadow: 0 3px 10px #1d163440;
+}
 .arcade form,
 .other-actions,
 .arc-audio,
 .moves {
   display: flex;
   align-items: center;
-  gap: 10px;
-}
-.ride-intro,
-.chat-bar {
-  justify-content: space-between;
-}
-.ride-intro {
-  margin-bottom: 16px;
-}
-.ride-intro button {
-  background: #404975;
-  padding: 10px 16px;
-  border-radius: 14px;
-}
-.arcade {
-  font-size: 18px;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-.arcade button {
-  min-height: 46px;
-  display: inline-flex;
-  gap: 7px;
-  justify-content: center;
-  align-items: center;
-  font-size: 17px;
-}
-.arcade button:disabled {
-  opacity: 0.6;
-}
-.ride-layout {
-  display: grid;
-  grid-template-columns: minmax(285px, 0.7fr) minmax(0, 1.3fr);
-  gap: 22px;
-  align-items: start;
-}
-.trip,
-.chat-panel {
-  border-radius: 24px;
-  overflow: hidden;
-  background: #fff9ef;
-  color: #20274c;
-}
-.street {
-  display: block;
-  width: 100%;
-}
-.trip div {
-  padding: 22px;
-}
-.trip p {
-  margin: 5px 0 14px;
-}
-.trip strong {
-  color: #643993;
-}
-.chat-panel {
-  display: flex;
-  flex-direction: column;
-  height: clamp(600px, calc(100dvh - 228px), 940px);
-}
-.chat-bar {
-  background: #fff;
-  padding: 12px 22px;
-  font-size: 17px;
-  border-bottom: 1px solid #d9d3c7;
-}
-.chat-bar strong {
-  font: 800 25px/1.2 var(--fat);
-}
-.chat-bar span {
-  text-align: right;
-  color: #60418a;
-}
-.chat-stream {
-  flex: 1;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 20px;
-  background: #f5efe5;
-  scrollbar-width: thin;
-}
-.chat-stream:focus-visible {
-  outline: 3px solid #8150cf;
-  outline-offset: -4px;
+  gap: 8px;
 }
 .driver-chat {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 9px;
 }
 .driver-chat img {
-  width: 58px;
-  height: 58px;
+  width: 42px;
+  height: 42px;
+  flex: none;
   border-radius: 50%;
 }
 .arc-dialogue,
 .my-chat {
   width: fit-content;
-  border-radius: 6px 22px 22px;
-  padding: 15px 20px;
-  background: white;
-  box-shadow: 0 2px 3px #1d163419;
-  max-width: 85%;
+  max-width: 88%;
+  padding: 11px 15px;
+  border-radius: 6px 20px 20px;
+  background: #fff;
+  box-shadow: 0 2px 5px #1d16341a;
 }
 .my-chat {
-  margin: 18px 0 18px auto;
-  background: #d6f4e6;
-  border-radius: 22px 6px 22px 22px;
+  margin: 16px 0 16px auto;
+  background: #dcf5e8;
+  border-radius: 20px 6px 20px 20px;
 }
-.arc-dialogue b {
+.arcade .who {
+  display: block;
+  font-size: 14px;
+  font-weight: 900;
   color: #654095;
 }
-.my-chat b {
+.arcade .my-chat .who {
   color: #156044;
 }
 .arcade .kn-line {
-  font: 700 22px/1.65 "Noto Sans Kannada";
-  margin: 7px 0 2px;
+  font: 700 21px/1.5 "Nunito Variable", "Noto Sans Kannada";
 }
 .reading-line {
   color: #83402d;
   font-style: italic;
-  margin-bottom: 5px;
+}
+.meaning {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #ece5d9;
+}
+.kannada-says {
+  font-size: 15px;
+  color: #555a78;
+}
+/* The part worth remembering. */
+.say-it {
+  margin: 8px 0 2px;
+  padding: 9px 13px;
+  border-radius: 14px;
+  background: #fff;
+  border-left: 4px solid #2f9a6c;
+}
+.say-again {
+  margin-top: 8px;
+}
+.say-again .practised {
+  margin-bottom: 8px;
+}
+.arcade .say-again > button,
+.arcade .say-again .voice-mic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 14px;
+  background: #2f7d5b;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+}
+.arcade .say-again > button:hover:not(:disabled),
+.arcade .say-again .voice-mic:hover:not(:disabled) {
+  background: #246348;
+}
+.arcade .say-again .voice-mic.is-recording,
+.arcade .say-again .voice-mic.is-recording:hover:not(:disabled) {
+  background: #ffd0c4;
+  color: #22284f;
+}
+.say-again .cancel-recording {
+  background: none;
+}
+.arcade .heard-line span {
+  color: #156044;
+}
+/* Missed words differ by shape as well as colour. */
+.arcade .heard-line .missed {
+  color: #a3321b;
+  text-decoration: underline wavy 2px;
+  text-underline-offset: 6px;
+}
+.heard-note {
+  font-size: 15px;
+  color: #3f4566;
+}
+.practised {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #156044;
 }
 .arc-audio,
 .moves {
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 6px;
 }
 .arc-audio {
-  margin-top: 10px;
+  margin-top: 8px;
 }
 .arc-audio button,
 .moves button {
-  font-size: 16px;
   background: #eee9fc;
-  padding: 7px 11px;
   border-radius: 13px;
 }
-.my-chat button {
-  background: #ffffffd6;
+.arcade .arc-audio button {
+  min-height: 36px;
+  padding: 3px 11px;
+  font-size: 14px;
 }
-.composer {
-  background: white;
-  padding: 14px 20px 9px;
-  border-top: 1px solid #d9d3c7;
-}
-.arcade .voice-chat-recorder {
-  padding: 0;
-}
-.arcade .cta {
+.arcade .arc-audio .choice {
+  width: auto;
   margin: 0;
-  min-height: 56px;
-  font-size: 21px;
-  padding: 12px 22px;
+  border: 0;
 }
-.arcade .voice-recorder-status {
-  margin: 10px 0 2px;
-  font-size: 16px;
-  color: #454867;
+.my-chat button {
+  background: #fff;
 }
-.other-actions {
-  justify-content: space-around;
-  flex-wrap: wrap;
-  gap: 4px;
+.moves {
+  margin: 14px 0 4px 51px;
 }
-.other-actions button,
-.cancel-recording {
+.moves .who {
+  width: 100%;
+}
+.arcade .moves button {
+  padding: 7px 14px;
+  border: 2px solid #cdbdf3;
+  border-radius: 18px;
+  background: #fff;
   color: #443480;
-  padding: 4px 9px;
+  text-align: left;
+}
+.match {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  margin-top: 7px;
+  font-size: 14px;
+  padding: 3px 10px;
   border-radius: 10px;
 }
-.other-actions button:hover,
-.arc-audio button:hover,
-.moves button:hover {
-  background: #dcd4fa;
+.match b {
+  color: inherit;
+}
+.match.good {
+  background: #fff;
+  color: #11603f;
+  border: 1px solid #7fc9a5;
+}
+.match.unsure {
+  background: #fff3cf;
+  color: #6d4700;
+}
+.match.poor {
+  background: #ffe1da;
+  color: #8a2412;
+}
+.chat-warning {
+  color: #8a2412;
+  font-weight: 700;
+}
+.checked summary {
+  cursor: pointer;
+  list-style: none;
+}
+.checked summary::-webkit-details-marker {
+  display: none;
+}
+.checked p {
+  margin-top: 4px;
+  font-size: 15px;
+  color: #3f4566;
+}
+.composer {
+  background: #fff;
+  padding: 12px 18px max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid #e6ddcd;
+}
+.composer > p {
+  margin: 0 0 6px;
+}
+.arcade .cta {
+  min-height: 52px;
+  font-size: 19px;
+  padding: 8px 20px;
+}
+.voice-chat-recorder {
+  text-align: center;
+}
+.voice-mic {
+  width: 100%;
+}
+.voice-mic.is-recording {
+  background: #ffd0c4;
+}
+.voice-chat-recorder meter {
+  width: 100%;
+  height: 14px;
+  margin-top: 6px;
+}
+.voice-recorder-status {
+  margin-top: 9px;
+  font-size: 14px;
+  color: #555a78;
+}
+.other-actions {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.arcade .other-actions button,
+.cancel-recording {
+  color: #443480;
+  padding: 2px 10px;
+  border-radius: 10px;
+}
+.other-actions svg {
+  width: 19px;
 }
 .arcade textarea {
   font: inherit;
   border: 2px solid #717591;
-  border-radius: 12px;
+  border-radius: 14px;
   color: inherit;
-  padding: 8px;
+  padding: 9px 11px;
   width: 100%;
   min-width: 0;
-  resize: vertical;
+  resize: none;
 }
 .arcade [role="alert"] {
   color: #922d1b;
-  margin-bottom: 10px;
 }
 .chat-note {
-  padding: 10px;
+  padding: 6px;
   text-align: center;
+  color: #555a78;
 }
-@media (max-width: 900px) {
-  .ride-layout {
-    display: block;
+@media (hover: hover) {
+  .other-actions button:hover,
+  .arc-audio button:hover:not(:disabled),
+  .arcade .moves button:hover:not(:disabled),
+  .scene-buttons button:hover {
+    background: #dcd4fa;
   }
-  .trip {
-    display: none;
-  }
-  .shell:has(.arcade) {
-    max-width: 720px;
-    width: 96%;
-  }
-  .shell:has(.arcade) > header {
-    height: 58px;
-  }
-  main:has(.arcade) > .bar {
-    margin: 0 0 6px;
-  }
-  .ride-intro h2 {
-    font-size: 24px;
-  }
-  .ride-intro p {
+}
+/* A phone or narrow window: the character on top, the conversation below. */
+@media (max-width: 900px) and (min-height: 541px), (max-width: 599px) {
+  .arcade {
     font-size: 16px;
+    grid-template:
+      "scene" 36%
+      "chat" minmax(0, 1fr) / minmax(0, 1fr);
+    transition: grid-template-rows 0.25s;
   }
-  .ride-intro {
-    margin: 0 4px 10px;
+  .arcade.tall-chat {
+    grid-template-rows: 0% minmax(0, 1fr);
   }
-  .ride-intro button {
-    padding: 6px 10px;
-    font-size: 16px;
+  .arcade.tall-chat .chat-panel {
+    padding-top: 74px;
   }
-  .chat-panel {
-    height: max(565px, calc(100dvh - 208px));
+  .chat-head {
+    grid-area: auto;
+    position: absolute;
+    z-index: 3;
+    inset: 0 0 auto;
+    padding: max(10px, env(safe-area-inset-top)) 12px 0 72px;
+    background: none;
+    border: 0;
   }
   .chat-bar {
-    padding: 10px 14px;
-    gap: 6px;
-    font-size: 16px;
+    flex: 0 1 auto;
+    margin-right: auto;
+    padding: 4px 13px;
+    border-radius: 14px;
+    background: #fff9eff2;
+    box-shadow: 0 2px 8px #1d163433;
   }
   .chat-bar strong {
-    font-size: 21px;
+    font-size: 18px;
   }
-  .chat-stream {
-    padding: 12px 9px;
+  .chat-bar span {
+    font-size: 14px;
   }
-  .driver-chat {
-    gap: 6px;
+  .scene-buttons button {
+    background: #fff9eff2;
+    box-shadow: 0 2px 8px #1d163433;
   }
-  .driver-chat img {
-    width: 39px;
-    height: 39px;
+  .arcade .option-toggle {
+    display: inline-flex;
+  }
+  .arcade .option-toggle[aria-expanded="true"] {
+    background: #57318e;
+  }
+  .scene-options {
+    display: none;
+  }
+  .chat-head.open .scene-options {
+    display: grid;
+    width: auto;
+    flex: 1 1 100%;
+    margin-left: -60px;
+    padding: 10px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 6px 24px #1d163455;
+  }
+  .chat-panel {
+    background: #fbf6ee;
+    border-radius: 24px 24px 0 0;
+    margin-top: -18px;
+    z-index: 1;
+    box-shadow: 0 -4px 18px #1d163433;
+  }
+  .arcade.tall-chat .chat-panel {
+    margin-top: 0;
+    border-radius: 0;
+  }
+  .arcade .chat-size {
+    display: inline-flex;
+    position: absolute;
+    right: 14px;
+    top: -22px;
+    width: 44px;
+    border-radius: 50%;
+    background: #fff;
+    color: #57318e;
+    box-shadow: 0 2px 8px #1d163440;
+    z-index: 3;
+  }
+  .arcade.tall-chat .chat-size {
+    top: 62px;
+  }
+  /* The character is already on screen, so the bubble gets the room. */
+  .driver-chat > img {
+    display: none;
   }
   .arc-dialogue,
   .my-chat {
-    max-width: 92%;
-    padding: 12px;
+    max-width: 94%;
+    padding: 9px 13px;
   }
-  .arc-dialogue {
-    min-width: 0;
+  .moves {
+    margin-left: 0;
   }
-  .arcade .kn-line {
-    font-size: 20px;
+  .chat-stream {
+    padding: 16px 13px 10px;
   }
   .composer {
-    padding: 12px 10px 6px;
+    padding: 10px 13px max(6px, env(safe-area-inset-bottom));
   }
-  .arc-audio {
-    gap: 4px;
-  }
-  .arc-audio button {
-    gap: 3px;
-    padding: 5px 7px;
+  .arcade .kn-line {
+    font-size: 19px;
   }
   .arcade .other-actions button {
-    padding: 3px;
-    font-size: 16px;
+    font-size: 15px;
   }
 }
-@media (max-width: 460px) {
-  .arc-dialogue {
-    margin-left: -45px;
-    width: 100%;
-    max-width: 100%;
-    padding-top: 15px;
+/* A phone on its side has little height. */
+@media (max-height: 540px) and (min-width: 600px) {
+  .arcade {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 1.25fr);
   }
-  .driver-chat :is(img, .chat-face) {
-    position: relative;
-    top: 8px;
-    left: 8px;
+  .chat-head {
+    padding: 6px 12px;
   }
-  .arc-dialogue b {
-    display: block;
-    margin-left: 43px;
-    min-height: 30px;
+  .arcade .option-toggle {
+    display: inline-flex;
   }
-  .arcade .arc-audio button {
-    font-size: 16px;
-  }
-  .arcade .arc-audio svg {
-    width: 16px;
-  }
-}
-.arcade .cta:hover {
-  transform: none;
-}
-.ride-intro button {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-@media (max-width: 900px) {
-  main:has(.arcade) {
-    position: relative;
-  }
-  .ride-intro button {
-    position: absolute;
-    right: 0;
-    top: 0;
-  }
-  .ride-intro h2 {
+  .chat-head:not(.open) .scene-options {
     display: none;
   }
-  .chat-panel {
-    height: max(565px, calc(100dvh - 161px));
+  .scene-options {
+    flex-wrap: wrap;
   }
-  .my-chat {
-    margin-block: 10px;
-    padding-block: 9px;
+  .composer {
+    padding-top: 6px;
   }
-  .my-chat > b,
-  .my-chat > b + p {
-    display: inline;
-  }
-  .my-chat > b::after {
-    content: " · ";
+  .voice-recorder-status {
+    display: none;
   }
 }
 
-.driver-style {
-  display: inline-flex;
+.recap h3 {
+  font: 800 25px/1.3 var(--fat);
+  outline: none;
+}
+.recap section {
+  margin-top: 18px;
+}
+.recap h4 {
+  font-size: 18px;
+  color: #654095;
+  margin: 0 0 8px;
+}
+.recap ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.recap li {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  font-weight: 800;
+  background: #fff;
+  border-radius: 16px;
+  padding: 11px 14px;
 }
-.driver-style select {
-  font: inherit;
-  color: #22284f;
-  background: #fff9ef;
-  border: 2px solid #baa5ec;
-  border-radius: 14px;
-  min-height: 46px;
-  padding: 5px 8px;
+.recap li p {
+  margin: 0;
 }
-.driver-style select:focus-visible {
-  outline: 3px solid #ffca48;
-  outline-offset: 3px;
-}
-@media (max-width: 900px) {
-  .arcade .ride-intro button {
-    position: static;
-  }
-  .arcade .chat-panel {
-    height: max(510px, calc(100dvh - 210px));
-  }
-}
-@media (max-width: 380px) {
-  .driver-style {
-    gap: 4px;
-    font-size: 16px;
-  }
-  .driver-style select {
-    padding: 4px;
-  }
-}
-.chat-face {
-  width: 58px;
+.recap li button {
   flex: none;
+  width: 46px;
   border-radius: 50%;
+  background: #eee9fc;
+  color: #443480;
 }
-@media (max-width: 900px) {
-  .chat-face {
-    width: 39px;
-  }
+.recap .kn-line {
+  font-size: 20px;
 }
-.driver-style {
-  white-space: nowrap;
+.recap-original {
+  color: #454867;
 }
-.driver-style select {
-  width: auto;
+.recap-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
 }
-.chat-face {
-  height: auto;
-  aspect-ratio: 1;
+.recap-words span {
+  font: 700 17px/1.6 "Noto Sans Kannada";
+  background: #d6f4e6;
+  color: #156044;
+  border-radius: 12px;
+  padding: 4px 12px;
 }
-
-@media (min-width: 901px) {
-  .ride-intro > div {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-  }
-  .ride-intro h2 {
-    margin: 0;
-  }
-  .arcade .chat-panel {
-    height: clamp(540px, calc(100dvh - 226px), 940px);
-  }
+.recap-actions .cta {
+  width: 100%;
+}
+.recap-actions [role="status"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #156044;
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+.recap-actions .other-actions {
+  margin-top: 8px;
 }

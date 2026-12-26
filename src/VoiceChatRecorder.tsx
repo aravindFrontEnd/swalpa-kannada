@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mic, Square } from 'lucide-react';
 
-export function VoiceChatRecorder({ disabled, onStart, onEnd, onAudio, arcade, sample }: { sample?: boolean; arcade?: boolean; disabled: boolean; onStart: () => void; onEnd: () => void; onAudio: (audio: Blob) => Promise<void> }) {
+export function VoiceChatRecorder({ disabled, onStart, onEnd, onAudio, sample, label = 'Speak your reply', hint = 'Speak in any of 11 Indian languages.', done = 'Stop & send' }: { sample?: boolean; label?: string; hint?: string; done?: string; disabled: boolean; onStart: () => void; onEnd: () => void; onAudio: (audio: Blob) => Promise<void> }) {
   const [recording, setRecording] = useState(false), [requesting, setRequesting] = useState(false), [seconds, setSeconds] = useState(0), [level, setLevel] = useState(0), [error, setError] = useState('');
   const discard=useRef(false);
   const alive = useRef(true), pending = useRef(false), recorder = useRef<MediaRecorder | null>(null), stream = useRef<MediaStream | null>(null), context = useRef<AudioContext | null>(null);
@@ -82,10 +82,10 @@ export function VoiceChatRecorder({ disabled, onStart, onEnd, onAudio, arcade, s
   return <div className="voice-chat-recorder">
     <button type="button" className={'cta voice-mic ' + (recording ? 'is-recording' : '')} disabled={disabled || requesting} onClick={() => recording ? recorder.current?.stop() : void start()}>
       {recording ? <Square size={20} fill="currentColor" /> : <Mic size={23} />}
-      {requesting ? 'Allow microphone access…' : recording ? `${arcade ? "Stop & send" : "Done speaking"} · ${seconds}s` : sample ? 'Record 12 seconds' : arcade ? 'Speak your reply' : 'Speak in Tamil'}
+      {requesting ? 'Allow microphone access…' : recording ? `${sample ? "Done speaking" : done} · ${seconds}s` : sample ? 'Record 12 seconds' : label}
     </button>
-    <div role="status" className="voice-recorder-status">{requesting ? 'Choose Allow in your browser’s microphone prompt.' : sample ? recording ? 'Stops automatically at 12 seconds.' : 'Record in a quiet room. Only your voice should be audible.' : recording ? arcade ? 'Listening… sends automatically after 20 seconds.' : 'Listening… tap Done speaking when you finish.' : arcade ? 'Speak Tamil, Kannada or English. Sarvam processes your voice.' : 'Tap the microphone, speak, then tap Done. Kannada appears automatically.'}</div>
-    {(arcade || sample) && recording && <button className="cancel-recording" onClick={()=>{discard.current=true;recorder.current?.stop()}}>Cancel recording</button>}
+    <div role="status" className="voice-recorder-status">{requesting ? 'Choose Allow in your browser’s microphone prompt.' : sample ? recording ? 'Stops automatically at 12 seconds.' : 'Record in a quiet room. Only your voice should be audible.' : recording ? 'Listening… stops automatically after 20 seconds.' : hint}</div>
+    {recording && <button className="cancel-recording" onClick={()=>{discard.current=true;recorder.current?.stop()}}>Cancel recording</button>}
     {recording && <meter min={0} max={100} value={level} aria-label="Microphone input level" />}
     {error && <p role="alert">{error}</p>}
   </div>;

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="honey" x2="0" y2="1">
+      <stop stop-color="#ffe887"/><stop offset="1" stop-color="#ffb533"/>
+    </linearGradient>
+    <path id="bubble" d="M16 7h32q13 0 13 13v17q0 13-13 13H30L16 59q-3 2-3-2v-7Q3 48 3 37V20Q3 7 16 7Z"/>
+  </defs>
+  <g transform="rotate(-7 32 32)">
+    <use href="#bubble" fill="#f16a36" y="3"/>
+    <use href="#bubble" fill="url(#honey)"/>
+    <rect x="8" y="13" width="48" height="23" rx="11.5" fill="#103c3d"/>
+    <path d="M19 31h26" stroke="#6bdbbd" stroke-width="2.5"/>
+    <g fill="#fffae9"><circle cx="20" cy="24" r="8"/><circle cx="44" cy="24" r="8"/></g>
+    <g fill="#103c3d"><circle cx="21" cy="24" r="5"/><circle cx="43" cy="24" r="5"/></g>
+    <g fill="white"><circle cx="22" cy="22" r="1.8"/><circle cx="44" cy="22" r="1.8"/></g>
+    <path d="M26 40q6 7 12 0" stroke="#103c3d" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M13 39h5m28 0h5" stroke="#ff7542" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>
