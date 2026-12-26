@@ -180,7 +180,7 @@ export function suggest(
   if (random() < 0.15) return modes[Math.floor(random() * modes.length)];
   return modes.sort((a, b) => value(b) - value(a))[0];
 }
-const policyKey = "swalpa-practice-words";
+export const policyKey = "swalpa-practice-words";
 export function rewards(): Rewards {
   try {
     return JSON.parse(localStorage.getItem(policyKey) || "{}");
@@ -199,6 +199,8 @@ export function record(word: string, skill: Skill, ok: boolean) {
     if (updated !== stats)
       localStorage.setItem(policyKey, JSON.stringify(updated));
     localStorage.setItem(bookKey, JSON.stringify(b));
+    // Tells sync.ts there is something new to save online.
+    globalThis.dispatchEvent?.(new Event("swalpa-progress"));
   } catch {
     window.dispatchEvent(new Event("lesson-storage"));
   }

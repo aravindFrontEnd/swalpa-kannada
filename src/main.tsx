@@ -13,6 +13,8 @@ import { TapeLibrary } from "./TapeLibrary";
 import { Arcade } from "./arcade/Arcade";
 import { Practice } from "./Practice";
 import { VoiceSetup } from "./PersonalVoice";
+import { ProgressSettings } from "./ProgressSettings";
+import { startSync } from "./sync";
 import { OfflineLessons, startOffline } from "./offline";
 import "@fontsource-variable/nunito";
 import "@fontsource-variable/nunito/wght-italic.css";
@@ -132,9 +134,15 @@ function Settings() {
   return (
     <section className="paper">
       <NavigationSettings />
-      <h3>My voice</h3>
-      <p>Hear your Kannada sentences in your own voice.</p>
-      <VoiceSetup />
+      <h3>My progress</h3>
+      <ProgressSettings />
+      {import.meta.env.VITE_PUBLIC_DEMO !== "true" && (
+        <>
+          <h3>My voice</h3>
+          <p>Hear your Kannada sentences in your own voice.</p>
+          <VoiceSetup />
+        </>
+      )}
       <h3>Offline</h3>
       <p>Warm-up words and pictures work without internet. Speaking and live talk need a connection.</p>
       <OfflineLessons />
@@ -151,3 +159,4 @@ function Settings() {
 }
 createRoot(document.getElementById("root")!).render(<App />);
 startOffline();
+startSync();

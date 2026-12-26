@@ -3,6 +3,7 @@ import { mkdirSync, existsSync, unlinkSync, readFileSync, writeFileSync, renameS
 import { fileURLToPath } from 'node:url';
 import { lessonStore } from './lessons.ts';
 import { createApp } from './app.ts';
+import { openDatabase } from './database.ts';
 
 try { loadEnvFile(fileURLToPath(new URL('.env', import.meta.url))); } catch { /* environment variables can be supplied externally */ }
 const dataDir = fileURLToPath(new URL('data/', import.meta.url));
@@ -18,6 +19,7 @@ try {
 // Render sets this to the public address. Without it the server stays local.
 const publicHost = process.env.RENDER_EXTERNAL_HOSTNAME;
 const app = createApp({
+  database: process.env.DATABASE_URL ? openDatabase(process.env.DATABASE_URL) : undefined,
   site: publicHost ? { host: publicHost, folder: fileURLToPath(new URL('../dist/', import.meta.url)) } : undefined,
   // Visitors to a public site must not save voices in the owner's Sarvam workspace.
   voiceLinks: publicHost ? undefined : {

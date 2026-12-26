@@ -6,12 +6,14 @@ import { speechText } from '../src/lessonAudio.ts';
 import { translateMessage } from './arcadeTranslation.ts';
 import { arcade } from './arcade.ts';
 import { sendFile } from './site.ts';
+import type { Database } from './database.ts';
+import { cleanProgress, readCode } from '../src/progress.ts';
 import { sign, story, thing } from './snap.ts';
 import { isTongue } from '../src/languages.ts';
 import { ApiError, object, text, tongue, validate, closeJson } from './schemas.ts';
 
 type Usage = { day: string; requests: number; cacheHits: number; promptTokens: number; completionTokens: number; ttsCharacters: number; sttRequests: number };
-type Config = { /** The public address and built files, when hosted. */ site?: { host: string; folder: string }; voiceLinks?: VoiceLinks; lessons?: ReturnType<typeof import("./lessons.ts").lessonStore>; key: string; enabled: boolean; dailyLimit?: number; model?: string; visionModel?: string; pollMs?: number; sttModel?: string; ttsModel?: string; voice?: string;
+type Config = { /** The public address and built files, when hosted. */ site?: { host?: string; folder?: string }; database?: Pick<Database, 'sync' | 'reserve'>; voiceLinks?: VoiceLinks; lessons?: ReturnType<typeof import("./lessons.ts").lessonStore>; key: string; enabled: boolean; dailyLimit?: number; model?: string; visionModel?: string; pollMs?: number; sttModel?: string; ttsModel?: string; voice?: string;
   fetcher?: typeof fetch; usage?: Usage; saveUsage?: (usage: Usage) => void; timeoutMs?: number };
 class BadReply extends ApiError {}
 /** Turn a message away only when Prism is fairly sure. A wrong "sorry, what?" is worse. */
@@ -70,6 +72,11 @@ export function createApp(config: Config) {
     if (paid) { usage.requests++; save(); recent.push(now); }
     active++;
     try {
+      if (paid && limit !== null && config.database) {
+        // Several servers may be running, so they share one count. A database problem must not stop the chat.
+        const allowed = await config.database.reserve(limit).catch(error => { console.warn('Could not count the request:', error.message); return true; });
+        if (!allowed) throw new ApiError(429, 'Swalpa has reached today’s limit for live talk. Please come back tomorrow.');
+      }
       const multipart = body instanceof FormData;
       const response = await fetcher('https://api.sarvam.ai' + path, {
         method: paid ? 'POST' : 'GET', headers: { 'api-subscription-key': config.key, ...(multipart || !paid ? {} : { 'Content-Type': 'application/json' }) },
@@ -183,6 +190,19 @@ export function createApp(config: Config) {
     return { audio: new Blob([bytes], { type: mime }), name: 'reply.' + extensions[mime] };
   }
   async function route(path: string, input: Record<string, any>, ready?: (reply: object) => void): Promise<unknown> {
+    if (path === '/api/progress/sync') {
+      if (!config.database) throw new ApiError(501, 'Progress is saved in this browser only.');
+      const code = readCode(input.code);
+      if (!code) throw new ApiError(400, 'That code does not look right. It has 12 letters and numbers.');
+      const progress = cleanProgress(input.progress);
+      if (JSON.stringify(progress).length > 300_000) throw new ApiError(413, 'There is too much progress to save.');
+      const all = await config.database.sync(code, progress, input.join === true).catch(error => {
+        console.warn('Could not save progress:', error.message);
+        throw new ApiError(503, 'Could not reach saved progress. Please try again.');
+      });
+      if (!all) throw new ApiError(404, 'No progress was found for that code. Check it and try again.');
+      return { progress: all };
+    }
     if (personal && path.startsWith('/api/personal/')) return personal(path,input);
     if (path === '/api/arcade/interpret') {
       const spoken = input.language === undefined ? undefined : tongue(input.language);
@@ -260,11 +280,11 @@ export function createApp(config: Config) {
     res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Content-Type-Options', 'nosniff');
     try {
       const path = new URL(req.url || '/', 'http://127.0.0.1').pathname;
-      if (config.site && !path.startsWith('/api/') && (req.method === 'GET' || req.method === 'HEAD')) { sendFile(config.site.folder, path, req.method, res); return; }
+      if (config.site?.folder && !path.startsWith('/api/') && (req.method === 'GET' || req.method === 'HEAD')) { sendFile(config.site.folder, path, req.method, res); return; }
       const host = req.headers.host || '', origin = req.headers.origin;
       if (config.site) {
-        if (host !== config.site.host) throw new ApiError(403, 'Unknown address.');
-        if (origin && origin !== 'https://' + config.site.host) throw new ApiError(403, 'Origin not allowed.');
+        if (config.site.host && host !== config.site.host) throw new ApiError(403, 'Unknown address.');
+        if (origin && origin !== 'https://' + host) throw new ApiError(403, 'Origin not allowed.');
       } else {
         if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)) throw new ApiError(403, 'Local testing only.');
         if (origin && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) throw new ApiError(403, 'Origin not allowed.');

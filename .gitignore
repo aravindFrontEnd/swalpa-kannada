@@ -6,4 +6,5 @@ dist
 !.env.example
 artifacts/
 server/data/
+.vercel/
 new-pictures/

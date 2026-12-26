@@ -45,7 +45,7 @@ After adding voice clips, run `node compress-media.mjs` (needs ffmpeg).
 
 ## Storage
 
-Chats stay in the browser tab. Saved sentences and progress stay in the browser. Up to 128 generated voice clips are kept for 30 days. The server is meant for one person on one computer, not as a shared public service.
+Chats stay in the browser tab. Saved sentences and progress stay in the browser, and are also saved online when `DATABASE_URL` is set. Up to 128 generated voice clips are kept for 30 days. `server/index.ts` runs on your computer. `server/vercel.ts` runs the public site.
 
 ## Checks
 

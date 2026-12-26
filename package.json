@@ -15,6 +15,7 @@
     "test:3d": "node --test stage.test.mjs && node stage.browser.mjs",
     "test:voice": "node personal.browser.mjs",
     "build": "tsc --noEmit && vite build",
+    "build:vercel": "VITE_PUBLIC_DEMO=true npm run build && node build-vercel.mjs",
     "preview": "vite preview",
     "postbuild": "node offline.mjs",
     "test:chats": "node scenarios.browser.mjs && node chat.browser.mjs",
@@ -34,6 +35,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "lucide-react": "^1.96.0",
+    "pg": "^8.23.1",
     "playwright": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -43,6 +45,8 @@
     "vite": "^8.4.5"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/three": "^0.188.0",
     "prettier": "^3.10.3"
   }

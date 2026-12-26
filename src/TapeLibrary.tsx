@@ -20,6 +20,7 @@ import { useApp, labels, playClip, stop, worlds, mix } from "./core";
 import { book, reviewId, reviewRows, record } from "./learning";
 import { character } from "./arcade/characters";
 import { VoiceSetup } from "./PersonalVoice";
+import { useSynced } from "./sync";
 import { scenes, progressKey, readStars, wordKey, tracks } from "./worlds";
 import { meaning as translate, menuTongues } from "./translations";
 import recordings from "./recordings.json";
@@ -73,6 +74,7 @@ export function TapeLibrary() {
   );
   const [shelf, showShelf] = useState(false);
   const [stars, setStars] = useState(readStars);
+  useSynced(() => setStars(readStars()));
   const passport = useRef<HTMLDialogElement>(null);
   const { id } = scenes[index];
   const saved = book();
@@ -88,6 +90,7 @@ export function TapeLibrary() {
     setStars(next);
     try {
       localStorage.setItem(progressKey, JSON.stringify([...next]));
+      window.dispatchEvent(new Event("swalpa-progress"));
     } catch {
       window.dispatchEvent(new Event("lesson-storage"));
     }

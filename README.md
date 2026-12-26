@@ -77,12 +77,24 @@ Open [Swalpa locally](http://127.0.0.1:5195/) in Chrome. Restart the server afte
 
 Without a key, use the illustration game, greeting playback and bundled warm-ups. The live chats need the server.
 
-## Host it for free on Render
+## Host it for free on Vercel
 
-1. In [Render](https://dashboard.render.com), choose **New → Blueprint** and pick this repository. It reads [render.yaml](render.yaml).
-2. Paste your `SARVAM_API_KEY` when asked, then apply.
+1. In [Vercel](https://vercel.com/new), import this repository. Leave the build settings as they are.
+2. Add an environment variable named `SARVAM_API_KEY` with your key, then deploy.
+3. Open the project’s **Storage** tab, create a free **Neon** Postgres database in Singapore and connect it to the project. This adds `DATABASE_URL`.
+4. Redeploy from the **Deployments** tab so the app picks up the database. The tables are made the first time they are needed.
 
-The free plan sleeps after 15 minutes without visitors, and the next visit takes about a minute to load. All visitors share your Sarvam credits, with a limit of 1,000 requests a day that starts again if the server restarts. **My voice** is off on the hosted site.
+All visitors share your Sarvam credits, up to 1,000 requests a day. Change that with `AI_DAILY_REQUEST_LIMIT`. Without the database, the limit is only approximate and progress stays in the browser. **My voice** is off on the hosted site, so visitors’ voices are not saved in your Sarvam workspace.
+
+[render.yaml](render.yaml) also works on Render’s free plan. Add `DATABASE_URL` there to save progress.
+
+## How progress is saved
+
+Stars, words and saved sentences are kept in the browser first, so the app still works offline. With a database, they are also saved online under a private 12-character code. Type that code in **Settings** on another device to continue there. Progress from both devices is joined, and nothing earned is lost.
+
+There are no accounts, names or emails. The database holds a fingerprint of the code, not the code itself. Chats, photos and recordings are not stored in it. A sentence is stored only if the learner adds it to review.
+
+To use it on your computer, put a Postgres address in `DATABASE_URL` in `server/.env`. See [server/database.ts](server/database.ts).
 
 ## Check the build
 
@@ -104,8 +116,8 @@ Kannada text should be reviewed by a native speaker before a wider release. Char
 | Day | Focus | Status |
 | --- | --- | --- |
 | **Day 1** · Dec 25 | Four characters, live Kannada conversations and photo lessons | Done |
-| **Day 2** · Dec 26 | New cassette home, 3D characters, 11 languages, Snap & learn, My day and more Sarvam products | Done |
-| **Days 3–5** · Dec 27–29 | Leaderboard, progress saved in a database, and a mobile-friendly app | Planned |
+| **Day 2** · Dec 26 | New cassette home, 3D characters, 11 languages, Snap & learn, My day, more Sarvam products and progress saved in a database | Done |
+| **Days 3–5** · Dec 27–29 | Leaderboard and a mobile-friendly app | Planned |
 
 ### Day 2 · What changed
 
@@ -115,10 +127,10 @@ Kannada text should be reviewed by a native speaker before a wider release. Char
 - Two more Sarvam products, Dictate and Token Factory, and Bulbul now streams for faster replies.
 - A meaning score on each translation, and a word-by-word check when you say a line.
 - Chat colours, doodles, and buttons to hide text.
+- Progress saved in Postgres, with a private code to continue on another device.
 - The old lesson screens and their media are gone, so the project is much smaller.
 
 ### Days 3–5 · What’s next
 
 - **Leaderboard** · See how your stars and practice compare with other learners.
-- **Progress in a database** · Today it stays in one browser. Next, it follows you across devices.
 - **Mobile friendly** · Polish every screen for phones, where most people will practise.
