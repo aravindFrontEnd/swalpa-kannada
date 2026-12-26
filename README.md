@@ -29,6 +29,12 @@ Every live AI feature in Swalpa runs on Sarvam.
 
 **One spoken turn** · You speak → **Saaras** writes it down → **Sarvam 105B** translates it and replies in character → **Prism** checks the meaning → **Bulbul** speaks the reply.
 
+<p align="center">
+  <img src="docs/images/sarvam-at-work.jpg" width="75%" alt="A chat with Ravi, with a timeline of Saaras, Prism, Sarvam 105B and Bulbul under his reply">
+</p>
+
+Open **Sarvam at work** under any reply to see this happen, with the real time each product took.
+
 More detail, with the API path for each: [docs/SARVAM.md](docs/SARVAM.md).
 
 ## What you can do
@@ -41,6 +47,7 @@ More detail, with the API path for each: [docs/SARVAM.md](docs/SARVAM.md).
 - **My day** · Talk about your day, say in Tamil, and learn to tell it in Kannada.
 - **Make the chat yours** · Change the colour and doodles. Hide the English or the pronunciation when you want a challenge.
 - **How to use** · A short guide in every menu language, one tap away at the top of the screen.
+- **Sarvam at work** · See which Sarvam products made each reply.
 - **Leaderboard** · Earn points for stars and for Kannada words said aloud. Pick a nickname to join.
 - **My voice** · Record 12 seconds and hear yourself speak Kannada. Delete it whenever you like.
 
@@ -123,7 +130,13 @@ Kannada text should be reviewed by a native speaker before a wider release. Char
 | **Day 2** · Dec 26 | New cassette home, 3D characters, 11 languages, Snap & learn, My day, more Sarvam products and progress saved in a database | Done |
 | **Day 3** · Dec 27 | Leaderboard scored by Saaras, with nicknames checked by Prism, and a How to use guide | Done |
 | **Day 4** · Dec 28 | Read Kannada signs with Document AI, and install Swalpa on a phone | Done |
-| **Day 5** · Dec 29 | A live view of Sarvam at work | Planned |
+| **Day 5** · Dec 29 | A live view of Sarvam at work in every chat turn | Done |
+
+### Day 5 · See Sarvam at work
+
+- **Every chat turn shows its work.** Open **Sarvam at work** under a reply to see which products ran, in what order and for how long.
+- **The timings are real.** The server times each Sarvam request. Bulbul is timed in the browser, from the request until the voice starts.
+- **You can see things overlap.** Checks that run side by side appear side by side, which is how Swalpa keeps the wait short.
 
 ### Day 4 · Read the signs around you
 
@@ -148,7 +161,7 @@ Open **Snap & learn → A sign** and photograph a Kannada sign, or try the sampl
 
 - **Saaras keeps score.** Tap **Say the line** and earn a point for each Kannada word it hears. Repeating a line only counts when you do better. Stars are worth 10 points.
 - **Prism guards the board.** It reads every nickname in any language before others can see it.
-- **New here?** Tap **How to use** at the top. It explains the app in five steps, in 11 languages, and names the Sarvam products behind each one.
+- **New here?** Tap **How to use** at the top. It explains the app step by step, in 11 languages, and names the Sarvam products behind each one.
 - **Joining is a choice.** Only the nickname and points are public. You can take your name off at any time.
 
 Points are for fun. They come from the learner’s browser, so they are not proof of a skill.
@@ -163,7 +176,3 @@ Points are for fun. They come from the learner’s browser, so they are not proo
 - Chat colours, doodles, and buttons to hide text.
 - Progress saved in Postgres, with a private code to continue on another device.
 - The old lesson screens and their media are gone, so the project is much smaller.
-
-### Day 5 · What’s next
-
-- **Sarvam at work** · See which Sarvam product did what in each chat turn.

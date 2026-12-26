@@ -7,6 +7,8 @@ import { translateMessage } from './arcadeTranslation.ts';
 import { arcade, manners as mannersQuestion } from './arcade.ts';
 import { readName } from '../src/score.ts';
 import { sendFile } from './site.ts';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { productFor, type Step } from '../src/arcade/work.ts';
 import type { Database } from './database.ts';
 import { cleanProgress, readCode } from '../src/progress.ts';
 import { sign, story, thing } from './snap.ts';
@@ -38,6 +40,9 @@ const sceneTerms: Record<number, string[]> = {
 };
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyUsage = (): Usage => ({ day: today(), requests: 0, cacheHits: 0, promptTokens: 0, completionTokens: 0, ttsCharacters: 0, sttRequests: 0 });
+
+/** The Sarvam requests made for one answer, when the app asks to show them. */
+const working = new AsyncLocalStorage<{ from: number; steps: Step[] }>();
 
 export function createApp(config: Config) {
   const fetcher = config.fetcher || fetch;
@@ -80,8 +85,10 @@ export function createApp(config: Config) {
       void config.database.reserve(limit).then(allowed => { if (!allowed) fullDay = day; }, error => console.warn('Could not count the request:', error.message));
     }
     active++;
+    let sent: number | undefined;
     try {
       const multipart = body instanceof FormData;
+      sent = performance.now();
       const response = await fetcher('https://api.sarvam.ai' + path, {
         method: paid ? 'POST' : 'GET', headers: { 'api-subscription-key': config.key, ...(multipart || !paid ? {} : { 'Content-Type': 'application/json' }) },
         body: multipart ? body : paid ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(config.timeoutMs || 35_000),
@@ -102,7 +109,11 @@ export function createApp(config: Config) {
     } catch (e) {
       if (e instanceof ApiError) throw e;
       throw new ApiError(504, 'The Sarvam request timed out or could not connect. No automatic paid retry was made.');
-    } finally { active--; }
+    } finally {
+      active--;
+      const work = working.getStore(), product = productFor(path);
+      if (work && product && sent !== undefined) work.steps.push({ product, at: Math.round(sent - work.from), ms: Math.round(performance.now() - sent) });
+    }
   }
   // Share identical requests across tabs, including while the first one is in flight.
   // Never cache recordings, conversation turns or failed provider responses.
@@ -331,8 +342,10 @@ export function createApp(config: Config) {
       if (path === '/api/speech/stream') { await streamSpeech(object(input), res); return; }
       // The chat asks for two lines: the reply, then the same reply with the translation.
       const ready = input?.partial === true ? (reply: object) => { res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8'); res.write(JSON.stringify(reply) + '\n'); } : undefined;
-      const result = await route(path, object(input), ready);
-      res.end(JSON.stringify(result));
+      if (input?.trace !== true) { res.end(JSON.stringify(await route(path, object(input), ready))); return; }
+      const work = { from: performance.now(), steps: [] as Step[] };
+      const result = await working.run(work, () => route(path, object(input), ready));
+      res.end(JSON.stringify({ ...object(result), steps: work.steps }));
     } catch (e) {
       // Part of the answer is already out. Cut the connection so it is not mistaken for all of it.
       if (res.headersSent) { res.destroy(); return; }

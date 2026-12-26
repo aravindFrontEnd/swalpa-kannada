@@ -1,6 +1,7 @@
 import type { Feeling } from "./faces.ts";
 import type { Tongue } from "../languages.ts";
 import { lines } from "./lines.ts";
+import type { Step } from "./work.ts";
 export const drivers = [
   { name: "Ravi", speaker: "shubh" },
   { name: "Manju", speaker: "rohan" },
@@ -38,6 +39,8 @@ export type Turn = {
   unclear?: boolean;
   feeling?: Feeling;
   replyScore?: number;
+  /** The Sarvam requests behind this turn. */
+  steps?: Step[];
   /** What the learner could say next. */
   ideas?: string[];
 };

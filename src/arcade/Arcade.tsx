@@ -25,6 +25,8 @@ import { menuTongues } from "../translations";
 import { faceFor, type Feeling } from "./faces";
 import { Match } from "./Match";
 import { Practised, SayIt } from "./SayIt";
+import { SarvamAtWork } from "./SarvamAtWork";
+import type { Step } from "./work";
 import {
   initial,
   styles,
@@ -50,6 +52,7 @@ import { Scene } from "./Scene";
 import { voiceShape, type SpokenClip } from "./voiceShape";
 import type { StageView } from "./three/Stage3D";
 import "./arcade.css";
+import "./work.css";
 /** Small choices that stay the same between chats. */
 function useSaved(key: string, start: string) {
   const [value, set] = useState(() => {
@@ -222,6 +225,7 @@ export function Arcade({ scenario = 0 }: { scenario?: number }) {
   ) {
     quiet();
     const id = epoch.current;
+    let started = false;
     setError("");
     if (!recording)
       setLoadingVoice(personal ? "My Kannada" : tongues[lang].name);
@@ -249,6 +253,7 @@ export function Arcade({ scenario = 0 }: { scenario?: number }) {
 
       const clip = await playClip(url);
       if (clip && isDriver && epoch.current === id) {
+        started = true;
         const current: SpokenClip = { clip };
         spoken.current = current;
         // The mouth needs the complete clip. Until then it keeps a simple rhythm.
@@ -267,6 +272,7 @@ export function Arcade({ scenario = 0 }: { scenario?: number }) {
     } finally {
       if (alive.current && epoch.current === id) setLoadingVoice("");
     }
+    return started;
   }
   useEffect(() => {
     if (!person || history.length || !sound.current) return;
@@ -296,6 +302,7 @@ export function Arcade({ scenario = 0 }: { scenario?: number }) {
     setBusy("Turning your voice into text…");
     setError("");
     let result;
+    const from = performance.now();
     try {
       result = await sarvam.transcribe(blob, tongue, scenario);
       if (!result.text.trim() || result.text.length > 500)
@@ -312,6 +319,8 @@ export function Arcade({ scenario = 0 }: { scenario?: number }) {
         text: result.text,
         blob,
         language: result.language,
+        steps: result.steps,
+        from,
       });
   }
   function changeTurn(id: string, change: Partial<Turn>) {
@@ -324,7 +333,7 @@ export function Arcade({ scenario = 0 }: { scenario?: number }) {
   }
   async function submit(
     choice?: string,
-    spoken?: { text: string; blob: Blob; language?: Tongue },
+    spoken?: { text: string; blob: Blob; language?: Tongue; steps?: Step[]; from?: number },
   ) {
     if (!live || busy || practising || (capturing && !spoken)) return;
     quiet();
@@ -349,6 +358,20 @@ export function Arcade({ scenario = 0 }: { scenario?: number }) {
 
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2);
     let shown = false;
+    // Everything is timed from when the learner stopped speaking or pressed send.
+    const asked = performance.now(),
+      start = spoken?.from ?? asked;
+    function worked(steps: Step[] = []) {
+      if (alive.current && steps.length)
+        setChat((old) => ({
+          ...old,
+          history: old.history.map((turn) =>
+            turn.id === id
+              ? { ...turn, steps: [...(turn.steps ?? []), ...steps] }
+              : turn,
+          ),
+        }));
+    }
     type Answer = {
       move: Move;
       ride: Ride;
@@ -357,6 +380,7 @@ export function Arcade({ scenario = 0 }: { scenario?: number }) {
       replyScore?: number;
       foul?: boolean;
       ideas?: string[];
+      steps?: Step[];
     };
     /** Show and speak the reply. Its translation may still be on the way. */
     function show(answer: Omit<Answer, "move"> & { move?: Move }) {
@@ -398,6 +422,7 @@ export function Arcade({ scenario = 0 }: { scenario?: number }) {
             feeling,
             replyScore,
             ideas,
+            steps: spoken?.steps,
           },
         ],
       }));
@@ -406,6 +431,7 @@ export function Arcade({ scenario = 0 }: { scenario?: number }) {
       setDraft("");
       setAudio(undefined);
       if (next.driver !== ride.driver) setNotice(name + " pulled over.");
+      const speaking = performance.now();
       if (sound.current)
         void play(
           next.reply[preferred] || next.reply.kn,
@@ -415,7 +441,16 @@ export function Arcade({ scenario = 0 }: { scenario?: number }) {
           false,
           true,
           next.driver,
-        );
+        ).then((started) => {
+          if (started)
+            worked([
+              {
+                product: "bulbul",
+                at: Math.round(speaking - start),
+                ms: Math.round(performance.now() - speaking),
+              },
+            ]);
+        });
     }
     try {
       const answer = await requestParts<Answer>(
@@ -435,12 +470,19 @@ export function Arcade({ scenario = 0 }: { scenario?: number }) {
           history: recentTurns(history),
           memory: ride.memory,
           travelling: ride.complete,
+          trace: true,
         },
         (part) => show(part as Answer),
       );
       if (!alive.current) return;
       if (shown) changeTurn(id, { move: answer.move, translating: undefined });
       else show(answer);
+      worked(
+        answer.steps?.map((step) => ({
+          ...step,
+          at: step.at + Math.round(asked - start),
+        })),
+      );
     } catch (e) {
       // The reply arrived, so only the translation is missing.
       if (shown) {
@@ -984,6 +1026,7 @@ export function Arcade({ scenario = 0 }: { scenario?: number }) {
                     i === history.length - 1,
                     turn.replyScore,
                   )}
+                  <SarvamAtWork turn={turn} />
                 </div>
               ))}
               {live && !pending && !capturing && ideas.length > 0 && (

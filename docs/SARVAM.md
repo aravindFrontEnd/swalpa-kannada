@@ -52,3 +52,7 @@ Record 12 seconds, listen back and give consent. The recording stays in the lear
 ## Read a sign
 
 **Document AI** reads the Kannada in the photo as a short job: Swalpa sends the picture, waits for it to finish and collects the text. **Sarvam 105B** then writes a summary and picks up to four lines. Swalpa checks that each line really is on the sign. **Prism** scores each meaning.
+
+## Sarvam at work
+
+The chat sends `trace: true`, and the server returns a short list of the Sarvam requests behind that answer: product, start and time taken. It holds no text, audio or keys. Bulbul is timed in the browser, from the request until the voice starts.

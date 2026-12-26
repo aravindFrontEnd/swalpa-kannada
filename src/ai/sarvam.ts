@@ -2,6 +2,7 @@ import {character, chatSpeaker} from "../arcade/characters.ts";
 import {openSpeech, resolveSpeech, type Opened} from './voiceCache.ts';
 import type { Tongue } from '../languages.ts';
 import type { Line } from '../arcade/ride.ts';
+import type { Step } from '../arcade/work.ts';
 
 /** Kannada lines made from a photo or a story. */
 export type Lesson = { phrases: (Line & { score?: number })[]; said?: string; summary?: string };
@@ -49,11 +50,11 @@ async function recorded(audio: Blob) {
   for (let offset = 0; offset < bytes.length; offset += 8192) binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
   return { audio: btoa(binary), mimeType: audio.type };
 }
-async function transcribe(audio: Blob, language: Tongue | 'auto', options: { scenario?: number; practice?: boolean }) {
-  return request<{ text: string; language?: Tongue }>('speech/transcribe', { ...await recorded(audio), language, ...options });
+async function transcribe(audio: Blob, language: Tongue | 'auto', options: { scenario?: number; practice?: boolean; trace?: boolean }) {
+  return request<{ text: string; language?: Tongue; steps?: Step[] }>('speech/transcribe', { ...await recorded(audio), language, ...options });
 }
 export const sarvam = {
-  transcribe: (audio: Blob, language: Tongue | 'auto', scenario: number) => transcribe(audio, language, { scenario }),
+  transcribe: (audio: Blob, language: Tongue | 'auto', scenario: number) => transcribe(audio, language, { scenario, trace: true }),
   /** What did the learner say, word for word, when repeating a Kannada line? */
   hear(audio: Blob) { return transcribe(audio, 'kn', { practice: true }); },
   /** Processing a photo can take half a minute, so these wait longer. */

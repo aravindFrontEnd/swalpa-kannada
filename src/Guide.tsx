@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { createPortal } from "react-dom";
-import { Camera, CassetteTape, CircleHelp, Mic, Trophy, Volume2, X } from "lucide-react";
+import { Camera, CassetteTape, CircleHelp, Mic, Sparkles, Trophy, Volume2, X } from "lucide-react";
 import { labels, stop, useApp } from "./core";
 import "./guide.css";
 
@@ -34,6 +34,11 @@ const steps = [
     title: "Hear your own voice|உங்கள் குரலைக் கேளுங்கள்|अपनी आवाज़ सुनें|നിങ്ങളുടെ ശബ്ദം കേൾക്കൂ",
     text: "Record 12 seconds once. Then hear your lines in Kannada, in your own voice.|ஒரு முறை 12 விநாடிகள் பதிவு செய்யுங்கள். பிறகு உங்கள் வரிகளை உங்கள் குரலிலேயே கன்னடத்தில் கேளுங்கள்.|एक बार 12 सेकंड रिकॉर्ड करें। फिर अपने वाक्य अपनी ही आवाज़ में कन्नड़ में सुनें।|ഒരിക്കൽ 12 സെക്കൻഡ് റെക്കോർഡ് ചെയ്യൂ. പിന്നെ നിങ്ങളുടെ വരികൾ സ്വന്തം ശബ്ദത്തിൽ കന്നഡയിൽ കേൾക്കൂ.",
     by: "Voice Cloning",
+  },
+  {
+    icon: Sparkles,
+    title: "See Sarvam at work|Sarvam எப்படி வேலை செய்கிறது|Sarvam को काम करते देखें|Sarvam എങ്ങനെ പ്രവർത്തിക്കുന്നു",
+    text: "Under each reply, open the timeline to see what made it and how long it took.|ஒவ்வொரு பதிலின் கீழும், அதை எது உருவாக்கியது, எவ்வளவு நேரம் ஆனது என்று பாருங்கள்.|हर जवाब के नीचे देखें कि उसे किसने बनाया और कितना समय लगा।|ഓരോ മറുപടിയുടെയും താഴെ, അത് എന്തുണ്ടാക്കി, എത്ര സമയമെടുത്തു എന്ന് കാണൂ.",
   },
 ];
 

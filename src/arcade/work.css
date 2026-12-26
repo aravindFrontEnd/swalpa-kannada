@@ -1,0 +1,74 @@
+.sarvam-work {
+  max-width: 460px;
+  margin: 8px auto 14px 0;
+  color: #2c2145;
+  background: #fff;
+  border: 1px solid #d9cff3;
+  border-radius: 18px;
+}
+.sarvam-work summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.sarvam-work summary::-webkit-details-marker {
+  display: none;
+}
+.sarvam-work summary span {
+  margin-left: auto;
+  font-weight: 600;
+  color: #5d5377;
+}
+.sarvam-work[open] summary > :last-child {
+  transform: rotate(180deg);
+}
+.sarvam-work ul {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 6px 14px 16px;
+  list-style: none;
+}
+.sarvam-work li p {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  font-size: 15px;
+}
+.sarvam-work li small {
+  font-size: 13px;
+  color: #5d5377;
+}
+.sarvam-work li div {
+  position: relative;
+  height: 8px;
+  margin-top: 6px;
+  overflow: hidden;
+  background: #efeaf9;
+  border-radius: 4px;
+}
+.sarvam-work li i {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 4px;
+  background: #554397;
+}
+.sarvam-work [data-product="saaras"] i {
+  background: #e2622c;
+}
+.sarvam-work [data-product="chat"] i {
+  background: #c98a10;
+}
+.sarvam-work [data-product="prism"] i {
+  background: #15876a;
+}
+.sarvam-work [data-product="bulbul"] i {
+  background: #3d6fd8;
+}
