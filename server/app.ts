@@ -4,7 +4,8 @@ import { speakAsMe } from './personal.ts';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { speechText } from '../src/lessonAudio.ts';
 import { translateMessage } from './arcadeTranslation.ts';
-import { arcade } from './arcade.ts';
+import { arcade, manners as mannersQuestion } from './arcade.ts';
+import { readName } from '../src/score.ts';
 import { sendFile } from './site.ts';
 import type { Database } from './database.ts';
 import { cleanProgress, readCode } from '../src/progress.ts';
@@ -13,7 +14,7 @@ import { isTongue } from '../src/languages.ts';
 import { ApiError, object, text, tongue, validate, closeJson } from './schemas.ts';
 
 type Usage = { day: string; requests: number; cacheHits: number; promptTokens: number; completionTokens: number; ttsCharacters: number; sttRequests: number };
-type Config = { /** The public address and built files, when hosted. */ site?: { host?: string; folder?: string }; database?: Pick<Database, 'sync' | 'reserve'>; lessons?: ReturnType<typeof import("./lessons.ts").lessonStore>; key: string; enabled: boolean; dailyLimit?: number; model?: string; visionModel?: string; pollMs?: number; sttModel?: string; ttsModel?: string; voice?: string;
+type Config = { /** The public address and built files, when hosted. */ site?: { host?: string; folder?: string }; database?: Pick<Database, 'sync' | 'reserve' | 'rename' | 'board'>; lessons?: ReturnType<typeof import("./lessons.ts").lessonStore>; key: string; enabled: boolean; dailyLimit?: number; model?: string; visionModel?: string; pollMs?: number; sttModel?: string; ttsModel?: string; voice?: string;
   fetcher?: typeof fetch; usage?: Usage; saveUsage?: (usage: Usage) => void; timeoutMs?: number };
 class BadReply extends ApiError {}
 /** Turn a message away only when Prism is fairly sure. A wrong "sorry, what?" is worse. */
@@ -204,6 +205,27 @@ export function createApp(config: Config) {
       });
       if (!all) throw new ApiError(404, 'No progress was found for that code. Check it and try again.');
       return { progress: all };
+    }
+    if (path.startsWith('/api/leaderboard/')) {
+      const { database } = config;
+      if (!database) throw new ApiError(501, 'The leaderboard needs a database.');
+      const code = readCode(input.code);
+      const reach = <T>(work: Promise<T>) => work.catch(error => {
+        console.warn('Could not reach the leaderboard:', error.message);
+        throw new ApiError(503, 'Could not reach the leaderboard. Please try again.');
+      });
+      if (path === '/api/leaderboard/join' || path === '/api/leaderboard/leave') {
+        if (!code) throw new ApiError(400, 'Save your progress first.');
+        const name = path.endsWith('join') ? readName(input.name) : null;
+        if (name === undefined) throw new ApiError(400, 'Use 2 to 20 letters or numbers.');
+        // Everyone sees this name, so Prism reads it first.
+        if (name) {
+          const { answers } = await sarvam('/v2/systemone', { model: 'sarvam-prism', state: { latest: name }, questions: { manners: mannersQuestion } });
+          if (likely(answers) === 'abuse') throw new ApiError(422, 'Please choose a kinder name.');
+        }
+        if (!await reach(database.rename(code, name))) throw new ApiError(404, 'Save your progress first.');
+      } else if (path !== '/api/leaderboard/top') throw new ApiError(404, 'Unknown AI endpoint.');
+      return { places: await reach(database.board(code)) };
     }
     if (path === '/api/personal/speak') return speakAsMe(input, sarvam);
     if (path === '/api/arcade/interpret') {

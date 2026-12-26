@@ -15,6 +15,7 @@ import {
   Check,
   Pause,
   CassetteTape,
+  Trophy,
 } from "lucide-react";
 import { useApp, labels, playClip, stop, worlds, mix } from "./core";
 import { book, reviewId, reviewRows, record } from "./learning";
@@ -224,6 +225,10 @@ export function TapeLibrary() {
         <button onClick={() => go("snap")}>
           <Camera size={18} />
           {t(labels.snap)}
+        </button>
+        <button onClick={() => go("board")}>
+          <Trophy size={18} />
+          {t(labels.board)}
         </button>
         <VoiceSetup />
         {due > 0 && (

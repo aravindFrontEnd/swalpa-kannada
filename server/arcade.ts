@@ -99,7 +99,7 @@ const situations: Record<number, string> = {
 
 type Chat = (system: string, user: unknown, schema: object) => Promise<any>;
 /** Asked beside the topic, about the learner's words alone. */
-const manners = {
+export const manners = {
   type: "choice",
   instructions:
     "How clean is the language in latest (or passenger)? Check any language, script or spelling, including half-hidden words.",

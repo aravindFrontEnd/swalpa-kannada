@@ -1,4 +1,5 @@
 import { words, lines, lessonLines } from "./content.ts";
+import { fingerprint } from "./progress.ts";
 import cards from "./cards.json" with { type: "json" };
 
 /** Warm-up words with a photo, and the photo for each word that has one. */
@@ -200,6 +201,19 @@ export function record(word: string, skill: Skill, ok: boolean) {
       localStorage.setItem(policyKey, JSON.stringify(updated));
     localStorage.setItem(bookKey, JSON.stringify(b));
     // Tells sync.ts there is something new to save online.
+    globalThis.dispatchEvent?.(new Event("swalpa-progress"));
+  } catch {
+    window.dispatchEvent(new Event("lesson-storage"));
+  }
+}
+export const spokenKey = "swalpa-spoken-1";
+/** Remember how many words Saaras heard in a Kannada line. Only a better try counts. */
+export function recordSpoken(line: string, words: number) {
+  try {
+    const all = JSON.parse(localStorage.getItem(spokenKey) || "{}");
+    const key = fingerprint(line);
+    if (words <= (all[key] ?? 0)) return;
+    localStorage.setItem(spokenKey, JSON.stringify({ ...all, [key]: words }));
     globalThis.dispatchEvent?.(new Event("swalpa-progress"));
   } catch {
     window.dispatchEvent(new Event("lesson-storage"));

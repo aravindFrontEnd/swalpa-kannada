@@ -4,6 +4,7 @@ import { sarvam } from "../ai/sarvam";
 import { VoiceChatRecorder } from "../VoiceChatRecorder";
 import { heardWords, type HeardWord } from "./heard";
 import type { Practice } from "./ride";
+import { recordSpoken } from "../learning";
 
 export function Practised({ practice }: { practice?: Practice }) {
   if (!practice) return null;
@@ -61,6 +62,7 @@ export function SayIt({
       const total = words.filter((word) => word.heard !== undefined).length;
       const count = words.filter((word) => word.heard).length;
       setResult({ words, text });
+      if (count) recordSpoken(kannada, count);
       onHeard(
         {
           first: practice?.first ?? count,

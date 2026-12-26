@@ -9,6 +9,7 @@ export const labels = {
   settings: "Settings|அமைப்புகள்|सेटिंग|ക്രമീകരണങ്ങൾ",
   arcade: "Conversation|உரையாடல்|बातचीत|സംഭാഷണം",
   snap: "Snap & learn|படம் எடுத்துக் கற்றுக்கொள்|फ़ोटो से सीखें|ഫോട്ടോയിൽ നിന്ന് പഠിക്കൂ",
+  board: "Leaderboard|தரவரிசை|लीडरबोर्ड|ലീഡർബോർഡ്",
   session: "Warm-up|சொல் பயிற்சி|शब्द अभ्यास|വാക്ക് പരിശീലനം",
 };
 export type Page = keyof typeof labels;

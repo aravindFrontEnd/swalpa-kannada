@@ -6,6 +6,8 @@ export type Progress = {
   book: Book;
   rewards: Record<string, { trials: number; hits: number }>;
   phrases: string[][];
+  /** The most words heard in each line said aloud. Lines are kept as short fingerprints, not text. */
+  spoken: Record<string, number>;
 };
 const skills = ["recognition", "recall", "listening", "writing", "conversation", "reading"] as const;
 const modes = ["recognition", "reading", "listening", "recall"] as const;
@@ -56,7 +58,20 @@ export function cleanProgress(value: unknown): Progress {
     phrases: rows(from.phrases)
       .filter((row) => Array.isArray(row) && row.length >= 3 && row.length <= 6 && row.every(word))
       .slice(-60),
+    spoken: Object.fromEntries(
+      pairs(from.spoken)
+        .filter(([key, value]) => /^[0-9a-z]{1,7}$/.test(key) && count(value) >= 1)
+        .slice(0, 500)
+        .map(([key, value]) => [key, Math.min(40, Math.floor(count(value)))]),
+    ),
   };
+}
+/** The same line always gets the same fingerprint, whatever its punctuation. */
+export function fingerprint(line: string) {
+  let hash = 0x811c9dc5;
+  for (const letter of line.normalize("NFC").replace(/[^\p{L}\p{M}\p{N}]+/gu, ""))
+    hash = Math.imul(hash ^ letter.codePointAt(0)!, 0x01000193);
+  return (hash >>> 0).toString(36);
 }
 /** Joins progress from two places. Nothing earned in either is lost. */
 export function mergeProgress(kept: Progress, latest: Progress): Progress {
@@ -70,7 +85,10 @@ export function mergeProgress(kept: Progress, latest: Progress): Progress {
   const rewards = { ...kept.rewards };
   for (const [key, value] of Object.entries(latest.rewards))
     if (value.trials >= (rewards[key]?.trials ?? 0)) rewards[key] = value;
+  const spoken = { ...kept.spoken };
+  for (const [key, value] of Object.entries(latest.spoken)) spoken[key] = Math.max(value, spoken[key] ?? 0);
   return {
+    spoken,
     stars: [...new Set([...kept.stars, ...latest.stars])],
     book: Object.fromEntries(book),
     rewards,

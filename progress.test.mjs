@@ -13,20 +13,21 @@ test("Codes are easy to type and never guessed from a bad one", () => {
   for (const bad of ["", "ABCD", "ABCD-EFGH-JKL0", 5, null, "A".repeat(50)]) assert.equal(readCode(bad), undefined);
 });
 test("Joining two devices keeps everything learned on both", () => {
-  const phone = make({ stars: ["0-Flower"], book: { a: word(5), b: word(9) }, rewards: { recall: { trials: 2, hits: 1 } }, phrases: [["ಅ", "a", "one"]] });
-  const laptop = make({ stars: ["1-Clock"], book: { a: word(8, { right: 4 }), c: word(1) }, rewards: { recall: { trials: 5, hits: 3 } }, phrases: [["ಆ", "aa", "two"]] });
+  const phone = make({ stars: ["0-Flower"], book: { a: word(5), b: word(9) }, rewards: { recall: { trials: 2, hits: 1 } }, phrases: [["ಅ", "a", "one"]], spoken: { a1: 4, b2: 1 } });
+  const laptop = make({ stars: ["1-Clock"], book: { a: word(8, { right: 4 }), c: word(1) }, rewards: { recall: { trials: 5, hits: 3 } }, phrases: [["ಆ", "aa", "two"]], spoken: { a1: 2, c3: 5 } });
   for (const both of [mergeProgress(phone, laptop), mergeProgress(laptop, phone)]) {
     assert.deepEqual(both.stars.toSorted(), ["0-Flower", "1-Clock"]);
     assert.deepEqual(Object.keys(both.book).toSorted(), ["a", "b", "c"]);
     assert.equal(both.book.a.right, 4);
     assert.equal(both.rewards.recall.trials, 5);
     assert.equal(both.phrases.length, 2);
+    assert.deepEqual(both.spoken, { a1: 4, b2: 1, c3: 5 });
     assert.deepEqual(mergeProgress(both, both), both);
   }
 });
 test("Damaged or hostile progress is cleaned", () => {
   for (const bad of [null, 1, "x", [], { stars: 4, book: [], rewards: null, phrases: {} }])
-    assert.deepEqual(make(bad), { stars: [], book: {}, rewards: {}, phrases: [] });
+    assert.deepEqual(make(bad), { stars: [], book: {}, rewards: {}, phrases: [], spoken: {} });
   const odd = make(JSON.parse('{"stars":["ok",3,"ok"],"book":{"__proto__":{"right":1},"a":{"right":-1,"last":"x","skills":{"hack":1}},"b":7},"rewards":{"hack":{"trials":1}},"phrases":[["a"],["a","b","c"],["\\u0000","b","c"]]}'));
   assert.deepEqual(odd.stars, ["ok"]);
   assert.deepEqual(Object.keys(odd.book), ["a"]);

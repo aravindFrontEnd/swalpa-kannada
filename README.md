@@ -17,9 +17,9 @@ Every live AI feature in Swalpa runs on Sarvam.
 
 | Sarvam product | What it does in Swalpa | Code |
 | --- | --- | --- |
-| **Saaras v4** · speech to text | Hears you in 11 languages. In verbatim mode, it checks each word when you repeat a Kannada line. | [server/app.ts](server/app.ts) · [heard.ts](src/arcade/heard.ts) |
+| **Saaras v4** · speech to text | Hears you in 11 languages. In verbatim mode, it checks each word when you repeat a Kannada line, and every word it hears earns a leaderboard point. | [server/app.ts](server/app.ts) · [heard.ts](src/arcade/heard.ts) |
 | **Sarvam 105B** · chat model | Puts your sentence into spoken Kannada, plays the character and suggests what to say next. | [server/arcade.ts](server/arcade.ts) · [arcadeTranslation.ts](server/arcadeTranslation.ts) |
-| **Sarvam Prism** · decisions | Scores whether the Kannada means the same as what you said. Also spots bad language and picks the character’s mood. | [server/arcade.ts](server/arcade.ts) |
+| **Sarvam Prism** · decisions | Scores whether the Kannada means the same as what you said. Also spots bad language, picks the character’s mood and checks leaderboard nicknames. | [server/arcade.ts](server/arcade.ts) |
 | **Bulbul v3** · text to speech | Gives each character their own voice, and starts speaking before the clip is finished. | [server/app.ts](server/app.ts) · [characters.ts](src/arcade/characters.ts) |
 | **Voice Cloning** | Plays your Kannada line in your own voice, with your consent. | [server/personal.ts](server/personal.ts) |
 | **Dictate** | Cleans up your spoken story in My day before it becomes Kannada lines. | [server/snap.ts](server/snap.ts) |
@@ -38,6 +38,8 @@ More detail, with the API path for each: [docs/SARVAM.md](docs/SARVAM.md).
 - **Snap & learn** · Upload a photo and learn its Kannada name with two useful sentences.
 - **My day** · Talk about your day, say in Tamil, and learn to tell it in Kannada.
 - **Make the chat yours** · Change the colour and doodles. Hide the English or the pronunciation when you want a challenge.
+- **How to use** · A short guide in every menu language, one tap away at the top of the screen.
+- **Leaderboard** · Earn points for stars and for Kannada words said aloud. Pick a nickname to join.
 - **My voice** · Record 12 seconds and hear yourself speak Kannada. Delete it whenever you like.
 
 <p align="center">
@@ -92,7 +94,7 @@ All visitors share your Sarvam credits, up to 1,000 requests a day. Change that 
 
 Stars, words and saved sentences are kept in the browser first, so the app still works offline. With a database, they are also saved online under a private 12-character code. Type that code in **Settings** on another device to continue there. Progress from both devices is joined, and nothing earned is lost.
 
-There are no accounts, names or emails. The database holds a fingerprint of the code, not the code itself. Chats, photos and recordings are not stored in it. A sentence is stored only if the learner adds it to review.
+There are no accounts or emails, and a name only if a learner joins the leaderboard. The database holds a fingerprint of the code, not the code itself. Chats, photos and recordings are not stored in it. A sentence is stored only if the learner adds it to review.
 
 To use it on your computer, put a Postgres address in `DATABASE_URL` in `server/.env`. See [server/database.ts](server/database.ts).
 
@@ -117,7 +119,21 @@ Kannada text should be reviewed by a native speaker before a wider release. Char
 | --- | --- | --- |
 | **Day 1** · Dec 25 | Four characters, live Kannada conversations and photo lessons | Done |
 | **Day 2** · Dec 26 | New cassette home, 3D characters, 11 languages, Snap & learn, My day, more Sarvam products and progress saved in a database | Done |
-| **Days 3–5** · Dec 27–29 | Leaderboard and a mobile-friendly app | Planned |
+| **Day 3** · Dec 27 | Leaderboard scored by Saaras, with nicknames checked by Prism, and a How to use guide | Done |
+| **Days 4–5** · Dec 28–29 | Read Kannada signs, a better phone app, and a live view of Sarvam at work | Planned |
+
+### Day 3 · Speak to climb the leaderboard
+
+<p align="center">
+  <img src="docs/images/leaderboard.jpg" width="70%" alt="The leaderboard, with points for stars and for Kannada words said aloud">
+</p>
+
+- **Saaras keeps score.** Tap **Say the line** and earn a point for each Kannada word it hears. Repeating a line only counts when you do better. Stars are worth 10 points.
+- **Prism guards the board.** It reads every nickname in any language before others can see it.
+- **New here?** Tap **How to use** at the top. It explains the app in five steps, in 11 languages, and names the Sarvam products behind each one.
+- **Joining is a choice.** Only the nickname and points are public. You can take your name off at any time.
+
+Points are for fun. They come from the learner’s browser, so they are not proof of a skill.
 
 ### Day 2 · What changed
 
@@ -130,7 +146,8 @@ Kannada text should be reviewed by a native speaker before a wider release. Char
 - Progress saved in Postgres, with a private code to continue on another device.
 - The old lesson screens and their media are gone, so the project is much smaller.
 
-### Days 3–5 · What’s next
+### Days 4–5 · What’s next
 
-- **Leaderboard** · See how your stars and practice compare with other learners.
+- **Read a sign** · Photograph a Kannada sign, and Sarvam Document AI reads it.
 - **Mobile friendly** · Polish every screen for phones, where most people will practise.
+- **Sarvam at work** · See which Sarvam product did what in each chat turn.

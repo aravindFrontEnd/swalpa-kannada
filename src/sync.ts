@@ -1,10 +1,10 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { bookKey, phraseKey, policyKey } from "./learning";
+import { bookKey, phraseKey, policyKey, spokenKey } from "./learning";
 import { progressKey } from "./worlds";
 import { cleanProgress, mergeProgress, newCode, readCode, type Progress } from "./progress";
 
 const codeKey = "swalpa-progress-code";
-const keys = { stars: progressKey, book: bookKey, rewards: policyKey, phrases: phraseKey };
+const keys = { stars: progressKey, book: bookKey, rewards: policyKey, phrases: phraseKey, spoken: spokenKey };
 /** Off means this server has no database, so progress stays in the browser. */
 type State = "waiting" | "saving" | "saved" | "failed" | "off";
 let state: State = "waiting";
@@ -15,7 +15,7 @@ function show(next: State) {
   state = next;
   for (const listener of listeners) listener();
 }
-function local(): Progress {
+export function local(): Progress {
   const read = (key: string) => {
     try {
       return JSON.parse(localStorage.getItem(key) ?? "null");
@@ -78,6 +78,15 @@ export function startSync() {
     if (document.visibilityState === "visible") sync();
   });
   sync();
+}
+/** Saves everything now, for the leaderboard. Gives this learner's code. */
+export async function saveNow() {
+  await running;
+  const code = readCode(localStorage.getItem(codeKey)) ?? newCode();
+  await send(code, false);
+  localStorage.setItem(codeKey, code);
+  show("saved");
+  return code;
 }
 /** Continue with the progress saved under another device's code. */
 export async function continueFrom(typed: string) {

@@ -6,7 +6,7 @@ Every call goes from the Swalpa server to `api.sarvam.ai`. The API key stays on 
 | --- | --- | --- | --- |
 | Saaras | `saaras:v4` | `/speech-to-text` | Talk, Say the line |
 | Sarvam 105B | `sarvam-105b-conversations` | `/v2/chat/completions` | Talk, Snap & learn, My day |
-| Sarvam Prism | `sarvam-prism` | `/v2/systemone` | Meaning score, bad language, character mood |
+| Sarvam Prism | `sarvam-prism` | `/v2/systemone` | Meaning score, bad language, character mood, nicknames |
 | Bulbul | `bulbul:v3` | `/text-to-speech/stream`, `/text-to-speech` | Every spoken line |
 | Token Factory | `glm5.3-flash` | `/v2/chat/completions` | Photos in Snap & learn |
 | Dictate | | `/v2/dictate` | My day |
@@ -30,7 +30,11 @@ The Kannada reading in English letters comes from Swalpa’s own code, [kannadaR
 
 ## Say the line
 
-Repeat the Kannada line aloud. **Saaras** runs in verbatim mode, and Swalpa marks the words it did not hear. It checks words, not accent.
+Repeat the Kannada line aloud. **Saaras** runs in verbatim mode, and Swalpa marks the words it did not hear. It checks words, not accent. Each word heard is worth a point on the leaderboard.
+
+## Leaderboard
+
+Before a nickname is shown to anyone, **Prism** answers how clean its language is. An abusive one is refused.
 
 ## Snap & learn
 

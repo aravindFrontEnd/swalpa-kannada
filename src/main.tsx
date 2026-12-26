@@ -15,6 +15,8 @@ import { Practice } from "./Practice";
 import { VoiceSetup } from "./PersonalVoice";
 import { ProgressSettings } from "./ProgressSettings";
 import { startSync } from "./sync";
+import { Leaderboard } from "./Leaderboard";
+import { Guide } from "./Guide";
 import { OfflineLessons, startOffline } from "./offline";
 import "@fontsource-variable/nunito";
 import "@fontsource-variable/nunito/wght-italic.css";
@@ -49,6 +51,8 @@ function App() {
             <Snap />
           ) : page === "session" ? (
             <Practice id={index} />
+          ) : page === "board" ? (
+            <Leaderboard />
           ) : page === "settings" ? (
             <Settings />
           ) : (
@@ -74,6 +78,7 @@ function Header() {
         <span>Swalpa</span>
       </button>
       <div className="tools">
+        <Guide />
         <label className="language">
           <Globe2 size={19} />
           <select
