@@ -5,12 +5,13 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { speechText } from '../src/lessonAudio.ts';
 import { translateMessage } from './arcadeTranslation.ts';
 import { arcade } from './arcade.ts';
+import { sendFile } from './site.ts';
 import { sign, story, thing } from './snap.ts';
 import { isTongue } from '../src/languages.ts';
 import { ApiError, object, text, tongue, validate, closeJson } from './schemas.ts';
 
 type Usage = { day: string; requests: number; cacheHits: number; promptTokens: number; completionTokens: number; ttsCharacters: number; sttRequests: number };
-type Config = { voiceLinks?: VoiceLinks; lessons?: ReturnType<typeof import("./lessons.ts").lessonStore>; key: string; enabled: boolean; dailyLimit?: number; model?: string; visionModel?: string; pollMs?: number; sttModel?: string; ttsModel?: string; voice?: string;
+type Config = { /** The public address and built files, when hosted. */ site?: { host: string; folder: string }; voiceLinks?: VoiceLinks; lessons?: ReturnType<typeof import("./lessons.ts").lessonStore>; key: string; enabled: boolean; dailyLimit?: number; model?: string; visionModel?: string; pollMs?: number; sttModel?: string; ttsModel?: string; voice?: string;
   fetcher?: typeof fetch; usage?: Usage; saveUsage?: (usage: Usage) => void; timeoutMs?: number };
 class BadReply extends ApiError {}
 /** Turn a message away only when Prism is fairly sure. A wrong "sorry, what?" is worse. */
@@ -258,10 +259,16 @@ export function createApp(config: Config) {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Content-Type-Options', 'nosniff');
     try {
-      const host = req.headers.host || '';
-      if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)) throw new ApiError(403, 'Local testing only.');
-      if (req.headers.origin && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.origin)) throw new ApiError(403, 'Origin not allowed.');
       const path = new URL(req.url || '/', 'http://127.0.0.1').pathname;
+      if (config.site && !path.startsWith('/api/') && (req.method === 'GET' || req.method === 'HEAD')) { sendFile(config.site.folder, path, req.method, res); return; }
+      const host = req.headers.host || '', origin = req.headers.origin;
+      if (config.site) {
+        if (host !== config.site.host) throw new ApiError(403, 'Unknown address.');
+        if (origin && origin !== 'https://' + config.site.host) throw new ApiError(403, 'Origin not allowed.');
+      } else {
+        if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)) throw new ApiError(403, 'Local testing only.');
+        if (origin && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) throw new ApiError(403, 'Origin not allowed.');
+      }
       refreshDay();
       if (req.method === 'GET' && path === '/api/status') {
         res.end(JSON.stringify({ configured: !!config.key.trim(), enabled: config.enabled, model: config.model || 'sarvam-105b-conversations', dailyLimit: limit, usage, remainingRequests: limit === null ? null : Math.max(0, limit - usage.requests) })); return;

@@ -15,8 +15,12 @@ try {
 } catch (e) {
   if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw new Error('Cannot read usage counters. Restore server/data/usage.json before enabling paid requests.');
 }
+// Render sets this to the public address. Without it the server stays local.
+const publicHost = process.env.RENDER_EXTERNAL_HOSTNAME;
 const app = createApp({
-  voiceLinks: {
+  site: publicHost ? { host: publicHost, folder: fileURLToPath(new URL('../dist/', import.meta.url)) } : undefined,
+  // Visitors to a public site must not save voices in the owner's Sarvam workspace.
+  voiceLinks: publicHost ? undefined : {
     add(token,id){writeFileSync(dataDir+'voice-'+token,id,{mode:0o600,flag:'wx'});},
     lookup(token){const path=dataDir+'voice-'+token;return existsSync(path)?readFileSync(path,'utf8'):undefined;},
     remove(token){const path=dataDir+'voice-'+token;if(existsSync(path))unlinkSync(path);}
@@ -28,5 +32,9 @@ const app = createApp({
   ttsModel: process.env.SARVAM_TTS_MODEL || undefined, voice: process.env.SARVAM_TTS_VOICE || undefined, usage,
   saveUsage(value) { writeFileSync(usagePath + '.tmp', JSON.stringify(value)); renameSync(usagePath + '.tmp', usagePath); },
 });
-const port = Number(process.env.SWALPA_API_PORT || 8787);
-app.listen(port, '127.0.0.1', () => console.log(`Swalpa AI backend at http://127.0.0.1:${port} (local testing only)`));
+if (publicHost) {
+  app.listen(Number(process.env.PORT || 10000), '0.0.0.0', () => console.log(`Swalpa is live at https://${publicHost}`));
+} else {
+  const port = Number(process.env.SWALPA_API_PORT || 8787);
+  app.listen(port, '127.0.0.1', () => console.log(`Swalpa AI backend at http://127.0.0.1:${port} (local testing only)`));
+}

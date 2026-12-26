@@ -77,6 +77,13 @@ Open [Swalpa locally](http://127.0.0.1:5195/) in Chrome. Restart the server afte
 
 Without a key, use the illustration game, greeting playback and bundled warm-ups. The live chats need the server.
 
+## Host it for free on Render
+
+1. In [Render](https://dashboard.render.com), choose **New → Blueprint** and pick this repository. It reads [render.yaml](render.yaml).
+2. Paste your `SARVAM_API_KEY` when asked, then apply.
+
+The free plan sleeps after 15 minutes without visitors, and the next visit takes about a minute to load. All visitors share your Sarvam credits, with a limit of 1,000 requests a day that starts again if the server restarts. **My voice** is off on the hosted site.
+
 ## Check the build
 
 ```sh

@@ -1,0 +1,24 @@
+# Hosts Swalpa on Render. The API key is asked for in Render and never kept here.
+services:
+  - type: web
+    name: swalpa-kannada
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run server
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: AI_ENABLED
+        value: "true"
+      # Sarvam requests a day for all visitors together. One spoken turn uses several.
+      - key: AI_DAILY_REQUEST_LIMIT
+        value: "1000"
+      # Hides My voice, so visitors' voices are not saved in the owner's Sarvam workspace.
+      - key: VITE_PUBLIC_DEMO
+        value: "true"

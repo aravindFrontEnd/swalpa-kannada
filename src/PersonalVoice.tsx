@@ -98,6 +98,8 @@ export function VoiceSetup({
 }) {
   const [open, setOpen] = useState(false);
   const token = useMyVoice();
+  // The public demo has no voice setup. See render.yaml.
+  if (import.meta.env.VITE_PUBLIC_DEMO === "true") return null;
   if (setupOnly && token && !open) return null;
   return (
     <>
